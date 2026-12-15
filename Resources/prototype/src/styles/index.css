@@ -123,3 +123,7 @@
 .crd-root header [data-name='alkemio-logo'] svg {
   transform: scale(1.15);
 }
+/* …and drop the thin divider between the logo and the breadcrumb trail. */
+.crd-root header a:has([data-name='alkemio-logo']) + .w-px {
+  display: none;
+}
