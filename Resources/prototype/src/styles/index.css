@@ -127,3 +127,35 @@
 .crd-root header a:has([data-name='alkemio-logo']) + .w-px {
   display: none;
 }
+
+/* ─── Seasonal logo (prototype only) ───
+   SeasonalLogo.tsx sets data-logo-season on <html>; Option-click the logo to
+   step through. CRD's mark is hidden and the seasonal artwork from
+   public/logo-seasonal/ shown in its place, same 32px slot. */
+html[data-logo-season] .crd-root header [data-name='alkemio-logo'] svg {
+  visibility: hidden;
+}
+html[data-logo-season] .crd-root header [data-name='alkemio-logo'] {
+  background: center / contain no-repeat;
+}
+html[data-logo-season='lunar-new-year'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/lunar-new-year.svg'); }
+html[data-logo-season='valentine'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/valentine.svg'); }
+html[data-logo-season='easter'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/easter.svg'); }
+html[data-logo-season='kings-day'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/kings-day.svg'); }
+html[data-logo-season='pride'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/pride.svg'); }
+html[data-logo-season='halloween'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/halloween.svg'); }
+html[data-logo-season='sinterklaas'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/sinterklaas.svg'); }
+html[data-logo-season='christmas'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/christmas.svg'); }
+
+/* ─── Top bar logo lines up with the page's left column (prototype only) ───
+   CRD's header puts the logo behind two 12px paddings (`lg:px-3` + the pill's
+   `md:px-3`), so it sat 24px right of the side panel on the dashboard and
+   space / subspace pages. Pull the left group back by exactly that on large
+   screens. Applied on every page so the logo never jumps between pages.
+   Over a banner, the translucent pill now reaches 24px left of the column,
+   with the logo on the column edge. */
+@media (min-width: 64rem) {
+  .crd-root header div:has(> a [data-name='alkemio-logo']) {
+    margin-left: -24px;
+  }
+}
