@@ -100,6 +100,16 @@ export function Header({
     location.pathname.startsWith("/space") ||
     location.pathname.startsWith("/innovation-hub");
 
+  // The dashboard's side menu indents its icons 8px for the hover highlight, so
+  // the logo lines up with those icons there rather than with the menu's edge.
+  // Read by the logo-alignment rule in src/styles/index.css.
+  const isDashboard = location.pathname === '/';
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDashboard) root.dataset.logoAlign = 'dashboard';
+    else delete root.dataset.logoAlign;
+  }, [isDashboard]);
+
   // Cmd+K / Ctrl+K opens search — CRD's Header has no keyboard shortcut.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

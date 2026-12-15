@@ -158,4 +158,9 @@ html[data-logo-season='christmas'] .crd-root header [data-name='alkemio-logo'] {
   .crd-root header div:has(> a [data-name='alkemio-logo']) {
     margin-left: -24px;
   }
+  /* Dashboard: line up with the side menu's icons, which sit 7px in from
+     the menu's edge. Header.tsx sets data-logo-align on that page only. */
+  html[data-logo-align='dashboard'] .crd-root header div:has(> a [data-name='alkemio-logo']) {
+    margin-left: -17px;
+  }
 }
