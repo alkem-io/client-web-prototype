@@ -4,7 +4,7 @@ import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useS
 import { GripVertical, ImagePlus, X } from 'lucide-react';
 import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/crd/lib/utils';
+import { cn, fileImageSize } from '@/crd/lib/utils';
 import { Button } from '@/crd/primitives/button';
 import { type MediaFileConstraints, validateMediaFile } from './validateMediaFile';
 
@@ -68,7 +68,7 @@ function SortableTile({
     >
       {preview && (
         <img
-          src={preview}
+          src={fileImageSize(preview, 'small')}
           alt={altText ?? ''}
           draggable={false}
           className="w-full h-full object-cover pointer-events-none select-none"
@@ -166,7 +166,7 @@ export function MediaGalleryField({
   // Reorder the displayed list and renumber every entry's sortOrder to its new
   // index. Renumbering the whole list (not just the moved item) keeps the
   // edit-mode diff against the server's originalSortOrders correct — the upload
-  // hook deletes + re-adds visuals whose sortOrder changed.
+  // hook re-attaches every kept image at its new position when any sortOrder changed.
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;

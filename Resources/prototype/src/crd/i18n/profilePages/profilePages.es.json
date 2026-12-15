@@ -134,6 +134,8 @@
         "admin": "Admin",
         "owner": "Propietario"
       },
+      "acceptError": "No se pudo aceptar — inténtalo de nuevo",
+      "declineError": "No se pudo rechazar — inténtalo de nuevo",
       "offeredRole": {
         "associate": "Asociado",
         "associateAdmin": "Asociado + Admin",

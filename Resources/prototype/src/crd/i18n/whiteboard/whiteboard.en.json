@@ -7,7 +7,12 @@
     "guestNameLabel": "Guest display name",
     "joinButton": "Join as Guest",
     "joiningButton": "Joining...",
-    "signInButton": "Sign In to Alkemio"
+    "signInButton": "Sign In to Alkemio",
+    "error": {
+      "required": "Enter a name.",
+      "tooLong": "The name can have at most 50 characters.",
+      "invalidCharacters": "The name can only contain letters, numbers, spaces, hyphens and underscores."
+    }
   },
   "error": {
     "notFound": {
@@ -17,6 +22,14 @@
     "serverError": {
       "title": "Something Went Wrong",
       "message": "We couldn't load this whiteboard. Please try again."
+    },
+    "invalidOffer": {
+      "title": "Link Not Valid",
+      "message": "This whiteboard link is not valid. Ask the person who shared it for a new link."
+    },
+    "sessionEnded": {
+      "title": "Session Ended",
+      "message": "Your session has ended. Try again to open this whiteboard."
     },
     "retry": "Try Again"
   },
@@ -69,12 +82,6 @@
         "generic": "You can't edit this whiteboard for one of the following reasons:\n\n- You were inactive for 2 hours or more\n- You are not a member of the space\n- This space only allows one whiteboard editor at a time\n- This space allows for more editors, but the maximum is reached"
       }
     }
-  },
-  "disconnected": {
-    "reconnect": "Reconnect",
-    "reloadPage": "Reload page",
-    "countdown": "({{seconds}}s)",
-    "close": "Close"
   },
   "preview": {
     "editButton": "Edit whiteboard preview settings",

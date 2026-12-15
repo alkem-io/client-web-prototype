@@ -134,6 +134,8 @@
         "admin": "Admin",
         "owner": "Owner"
       },
+      "acceptError": "Couldn't accept — try again",
+      "declineError": "Couldn't decline — try again",
       "offeredRole": {
         "associate": "Associate",
         "associateAdmin": "Associate + Admin",

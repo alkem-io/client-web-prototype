@@ -1,6 +1,7 @@
 import { Info, KeyRound } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { USER_NAME_LIMITS } from '@/core/ui/forms/field-length.constants';
 import type {
   KratosFlowDescriptor,
   KratosPasskeyButtonNode,
@@ -48,6 +49,10 @@ export type CrdKratosFlowProps = {
 };
 
 const EMAIL_FIELD_NAMES = new Set(['identifier', 'password_identifier', 'traits.email']);
+const REGISTRATION_NAME_LIMITS = new Map([
+  ['traits.name.first', USER_NAME_LIMITS.firstName],
+  ['traits.name.last', USER_NAME_LIMITS.lastName],
+]);
 
 /**
  * Renders a Kratos authentication flow as a native form, reproducing the
@@ -68,7 +73,7 @@ export function CrdKratosFlow({
   onPasskeyTrigger,
   oidcSubmitCtaLabel,
 }: CrdKratosFlowProps) {
-  const { t } = useTranslation('crd-auth');
+  const { t } = useTranslation(['crd-auth', 'crd-common']);
   const { groups } = descriptor;
   const secondFactorGroups = [groups.totp, groups.lookupSecret, groups.webauthn];
   const secondFactorInputs = secondFactorGroups.flatMap(group => group.inputs);
@@ -125,6 +130,7 @@ export function CrdKratosFlow({
     // fields as `type="text"`, so a name-only or type-only check would miss
     // the format validation in those flows.
     const isEmailField = node.type === 'email' || EMAIL_FIELD_NAMES.has(node.name);
+    const maxLength = descriptor.flowType === 'registration' ? REGISTRATION_NAME_LIMITS.get(node.name) : undefined;
     return (
       <FloatingField
         key={node.name}
@@ -138,6 +144,8 @@ export function CrdKratosFlow({
         required={node.required}
         disabled={disableInputs || node.disabled}
         autoComplete={node.autocomplete}
+        maxLength={maxLength}
+        hint={maxLength ? t('crd-common:common.field-max-length', { max: maxLength }) : undefined}
         errorMessage={node.messages.find(message => message.type === 'error')?.text}
         showPasswordLabel={node.type === 'password' ? t('fields.showPassword') : undefined}
         hidePasswordLabel={node.type === 'password' ? t('fields.hidePassword') : undefined}

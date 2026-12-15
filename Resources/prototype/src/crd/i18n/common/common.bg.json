@@ -8,12 +8,16 @@
       "MESSAGING_NOT_ENABLED": "Този потребител е деактивирал директните съобщения. Не можете да им изпратите съобщение в момента.",
       "NOT_SUPPORTED": "Не се поддържа: {{message}}",
       "OPERATION_NOT_ALLOWED": "{{message}}",
+      "ORGANIZATION_ADMIN_LIMIT_REACHED": "Една организация може да има най-много 6 администратора",
+      "ORGANIZATION_OWNER_LIMIT_REACHED": "Една организация може да има най-много 3 собственици",
+      "ORGANIZATION_OWNER_REQUIRED": "Една организация трябва да запази поне един собственик",
       "UNSPECIFIED": "Възникна неочаквана грешка. Моля, опитайте отново.",
       "generic": "Възникна грешка",
       "generic-with-code": "Възникна грешка с код {{code}}",
       "network": {
         "session_store_unavailable": "Услугата е временно недостъпна. Моля, опитайте отново след момент.",
-        "generic": "Възникна проблем с връзката. Моля, проверете връзката си и опитайте отново."
+        "generic": "Възникна проблем с връзката. Моля, проверете връзката си и опитайте отново.",
+        "retry": "Опитайте отново"
       },
       "support": {
         "emailBody": "Hello,\n\nI encountered an error while using Alkemio.\n\nError Code: {{code}}\n\nPlease help me resolve this issue.\n\nThank you.",
@@ -65,6 +69,7 @@
           "messageSendLimitReached": "Можете да изпращате до 20 съобщения на час. По-късно ще можете да изпращате отново.",
           "noAgentForUser": "No agent for user.",
           "notEnabled": "Feature not enabled.",
+          "notAvailableYet": "Това действие все още не е налично.",
           "operationNotAllowed": "Operation not allowed.",
           "roleLimitsViolated": "Role limits exceeded.",
           "roleSetAlreadyMember": "You're already a member of this space.",
@@ -99,6 +104,7 @@
         "validation": {
           "badUserInput": "{{message}}",
           "entityNotInitialized": "Entity not initialized.",
+          "fileTooLarge": "Файлът е твърде голям.",
           "formatNotSupported": "Format not supported.",
           "forumDiscussionCategory": "Invalid discussion category.",
           "groupNotInitialized": "Group not initialized.",
@@ -106,9 +112,11 @@
           "invalidStateTransition": "Invalid state transition.",
           "invalidTemplateType": "Invalid template type.",
           "invalidUuid": "Invalid identifier format.",
+          "mimeNotAllowed": "Този тип файл не е разрешен тук.",
           "notSupported": "Operation not supported.",
           "paginationOutOfBound": "Pagination input out of bounds.",
           "paginationParamNotFound": "Pagination parameter not found.",
+          "quotaExceeded": "Няма достатъчно свободно място за съхранение на този файл.",
           "relationNotLoaded": "Relation not loaded."
         }
       }
@@ -217,11 +225,6 @@
         "editsNotSaved": "Скорошните ви промени не можаха да бъдат запазени и бяха загубени. Съвместната работа е спряна.",
         "serverShutdown": "Сървърът за съвместна работа се рестартира — повторно свързване…",
         "updateRejected": "Последната ви промяна не можа да бъде запазена. Опитайте отново."
-      },
-      "export": {
-        "title": "Запазване в Alkemio",
-        "description": "Запазете сцената в Alkemio и я споделете с други.",
-        "save": "Запазване в Alkemio"
       }
     },
     "memo": {
@@ -696,9 +699,11 @@
       },
       "detailedDescription": {
         "parentLink": " в <parentlink><parenticon /> {{spaceDisplayName}}</parentlink>"
-      }
+      },
+      "formerMember": "Бивш член"
     },
     "application-button": {
+      "joinPreviewUnavailable": "Пространствата за присъединяване не можаха да се заредят. Опитайте отново.",
       "acceptInvitation": {
         "full": "Вие сте поканен да станете $t(common.member) на този/тази $t(common.space), моля, кликнете тук, за да приемете",
         "short": "Приеми поканата"
@@ -736,6 +741,7 @@
       "goToSpace": "Отиди към $t(common.space)",
       "goToSubspace": "Отиди към $t(common.subspace)",
       "join": "Присъедини се",
+      "joinSpacesPreview": "Ще се присъедините към тези пространства.",
       "joinSpaceFirst": {
         "full": "За да станете $t(common.member) на този/тази $t(common.subspace), първо станете $t(common.member) на родителския $t(common.space)",
         "short": "Моля, присъединете се първо към родителския $t(common.space)"
@@ -768,6 +774,60 @@
         "space": "Известия за $t(common.space)"
       },
       "type": {
+        "NATIVE_COMMENT_REPLY": {
+          "subject": "{{triggeredByName}} отговори на вашия коментар."
+        },
+        "NATIVE_DIRECT_MESSAGE": {
+          "subject": "{{triggeredByName}} Ви изпрати лично съобщение"
+        },
+        "NATIVE_GROUP_MESSAGE": {
+          "subject": "{{triggeredByName}} изпрати съобщение в груповия чат"
+        },
+        "NATIVE_FORUM_DISCUSSION": {
+          "subject": "{{triggeredByName}} започна дискусията „{{discussionName}}“ във форума."
+        },
+        "NATIVE_MENTION": {
+          "subject": "{{triggeredByName}} ви спомена."
+        },
+        "NATIVE_ORGANIZATION_MENTION": {
+          "subject": "{{triggeredByName}} спомена вашата организация."
+        },
+        "NATIVE_REACTION": {
+          "subject": "{{triggeredByName}} реагира на вашата публикация."
+        },
+        "NATIVE_SPACE_CREATED": {
+          "subject": "{{triggeredByName}} създаде пространството „{{spaceName}}“."
+        },
+        "NATIVE_GLOBAL_ROLE_CHANGED": {
+          "subject": "{{triggeredByName}} промени роля на {{userName}}."
+        },
+        "NATIVE_ASSOCIATE_INVITATION_RESPONSE": {
+          "subject": "{{triggeredByName}} отговори на поканата за присъединяване към {{organizationName}}."
+        },
+        "NATIVE_SPACE_INVITATION_RESPONSE": {
+          "subject": "{{userName}} отговори на поканата за присъединяване към {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_COMMENT": {
+          "subject": "{{triggeredByName}} коментира събитие в календара на {{spaceName}}."
+        },
+        "NATIVE_ORGANIZATION_SPACE_INVITATION": {
+          "subject": "Има новини за поканата на {{organizationName}} да се присъедини към {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_EVENT": {
+          "subject": "{{triggeredByName}} добави събитие в календара на {{spaceName}}."
+        },
+        "NATIVE_TEMPLATE_DEFAULTS_CLEARED": {
+          "subject": "Настройките за шаблон по подразбиране бяха премахнати."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECIDED": {
+          "subject": "Има решение по заявката ви за присъединяване към {{organizationName}}."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_ACCEPTED": {
+          "subject": "Заявката ви за присъединяване към {{organizationName}} беше приета."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECLINED": {
+          "subject": "Заявката ви за присъединяване към {{organizationName}} беше отхвърлена."
+        },
         "ORGANIZATION_ADMIN_MENTIONED": {
           "description": "{{message}}",
           "subject": "{{triggeredByName}} спомена Вашата $t(common.organization) в {{spaceName}}"
@@ -1051,15 +1111,18 @@
         "table": {}
       },
       "validation": {
-        "maxLength": "This text exceeds the length limits for this field."
+        "maxLength": "Този текст надвишава допустимата дължина за това поле."
       }
     }
   },
   "delete": "Изтрий",
   "downNoticeBanner": {
-    "a11yLabel": "Съобщение за планирана поддръжка",
+    "a11yLabel": "Съобщение за състоянието на платформата",
     "dismiss": "Затвори съобщението",
-    "message": "Планирана поддръжка в петък, 31 юли, 21:00 ч. CEST. Платформата може да е недостъпна за кратко."
+    "incident": "Текущ инцидент: {{name}}",
+    "maintenanceInProgress": "Поддръжката е в ход: {{name}}",
+    "maintenanceScheduled": "Планирана поддръжка на {{date}}: {{name}}",
+    "viewStatus": "Виж състоянието"
   },
   "edit": "Редактирай",
   "error": "Грешка",
@@ -1076,13 +1139,10 @@
       "alphaNumeric": "{{field}} може да съдържа само малки латински букви, цифри и тирета",
       "field": "Поле",
       "fieldNotPresent": "{{fieldName}} не е налично",
-      "invalidEmail": "Невалиден имейл адрес",
-      "invalidUrl": "Невалиден URL",
       "maxLength": "Надвишихте лимита от {{max}} символа",
       "minLength": "{{field}} трябва да съдържа поне {{min}} символа",
       "nonBlank": "{{field}} не може да се състои само от интервали",
-      "required": "Това поле е задължително!",
-      "reservedTopLevelRoute": "Този URL е запазен за платформата. Моля, изберете друг."
+      "required": "Това поле е задължително!"
     }
   },
   "fullscreen": "Превключи на цял екран",
@@ -1131,6 +1191,7 @@
       "claim-missing": "You haven't verified your Cleverbase identity. Please verify your identity and try again or try another sign up method.",
       "invalid-credentials": "Въведеният имейл адрес или парола е невалиден. Моля, проверете вашите идентификационни данни и опитайте отново. Искате ли вместо това да се регистрирате? Можете да го направите, като кликнете върху връзката по-горе.",
       "login-flow-account-exists": "Този имейл вече е свързан с $t(common.account). Ако преди това сте се регистрирали през LinkedIn, GitHub или Microsoft, моля използвайте този метод за вход. В противен случай, нулирайте паролата си.",
+      "min-length": "Въведете поне {{min_length}} знака.",
       "oidc-account-linking-conflict": "Опитахте да продължите с {{provider}}, но вече съществува акаунт с този имейл. Влезте в този акаунт по-долу, за да потвърдите, че сте вие - {{provider}} ще бъде свързан към него и занапред ще можете да влизате и по двата начина.",
       "pick-password": "Изберете парола за вашия $t(common.account)",
       "property-missing": "{{field}} is required.",
@@ -1149,7 +1210,6 @@
     "en": "English",
     "es": "Español",
     "fr": "Français",
-    "inContextTool": "Контекстно превеждане",
     "nl": "Nederlands",
     "pt": "Português (Brasil)",
     "ua": "Українська"
@@ -1363,6 +1423,9 @@
             "committed": "Committed",
             "driftDetected": "Drift detected",
             "driftResolutionFailed": "Drift resolution failed",
+            "requested": "Заявена",
+            "pending": "В изчакване",
+            "failed": "Неуспешна",
             "driftResolved": "Drift resolved",
             "globalAdminNotificationFailed": "Committed — admin notification not sent",
             "newAddressNotificationFailed": "Committed — new-address notification not sent",
@@ -1374,7 +1437,8 @@
             "spaceAdminNotificationFailed": "Committed — space admin notification not sent",
             "unknown": "Unknown outcome"
           },
-          "success": "Login email changed to {{email}}. The user has been notified by email."
+          "success": "Login email changed to {{email}}. The user has been notified by email.",
+          "pending": "Промяната е в изчакване, докато доставчикът на самоличност я потвърди."
         },
         "notifications": {
           "user-removed": "Потребителят е премахнат успешно."
@@ -1421,7 +1485,12 @@
       "fullName": "$t(common.templateLibrary)"
     },
     "logout": {
-      "loading": "Излизане..."
+      "loading": "Излизане...",
+      "unavailable": "Излизането не можа да бъде завършено. Моля, опитайте отново.",
+      "unknown": "Излизането не може да бъде потвърдено. Сесията при доставчика на самоличност може все още да е активна.",
+      "cleanupUnavailable": "Излязохте от профила си, но локалните данни не можаха да бъдат изчистени. Моля, опитайте отново.",
+      "pushCleanupUnavailable": "Излязохте от профила си, но изчистването на известията на това устройство не е завършено.",
+      "continue": "Продължи"
     },
     "recovery": {
       "cooldown": {
@@ -1635,6 +1704,19 @@
     "learnMore": "Научете повече",
     "contactSupport": "Свържете се с поддръжката",
     "mentionUnavailable": "Временно недостъпно"
+  },
+  "fileSelection": {
+    "uploading": "Качване…",
+    "notAdded_one": "{{count}} файл не беше добавен",
+    "notAdded_other": "{{count}} файла не бяха добавени",
+    "reason": {
+      "limit": "избрани са повече от 25 файла",
+      "type": "този тип файл не се приема",
+      "size": "по-голям от {{maxMb}} MB",
+      "failed": "качването не успя"
+    },
+    "dismiss": "Затвори",
+    "saveBlocked": "Изчакайте файловете да се качат"
   },
   "appDownload": {
     "failed": "Файлът не можа да бъде изтеглен."

@@ -8,12 +8,16 @@
       "MESSAGING_NOT_ENABLED": "This user has disabled direct messaging. You cannot send them a message at this time.",
       "NOT_SUPPORTED": "Not supported: {{message}}",
       "OPERATION_NOT_ALLOWED": "{{message}}",
+      "ORGANIZATION_ADMIN_LIMIT_REACHED": "An organisation can have at most 6 admins",
+      "ORGANIZATION_OWNER_LIMIT_REACHED": "An organisation can have at most 3 owners",
+      "ORGANIZATION_OWNER_REQUIRED": "An organisation must keep at least one owner",
       "UNSPECIFIED": "An unexpected error occurred. Please try again.",
       "generic": "An error occurred",
       "generic-with-code": "An error occurred with code {{code}}",
       "network": {
         "session_store_unavailable": "The service is temporarily unavailable. Please try again in a moment.",
-        "generic": "A connection problem occurred. Please check your connection and try again."
+        "generic": "A connection problem occurred. Please check your connection and try again.",
+        "retry": "Retry"
       },
       "support": {
         "emailBody": "Hello,\n\nI encountered an error while using Alkemio.\n\nError Code: {{code}}\n\nPlease help me resolve this issue.\n\nThank you.",
@@ -65,6 +69,7 @@
           "messageSendLimitReached": "You can send up to 20 messages an hour. You can send more later.",
           "noAgentForUser": "No agent for user.",
           "notEnabled": "Feature not enabled.",
+          "notAvailableYet": "This action is not available yet.",
           "operationNotAllowed": "Operation not allowed.",
           "roleLimitsViolated": "Role limits exceeded.",
           "roleSetAlreadyMember": "You're already a member of this space.",
@@ -99,6 +104,7 @@
         "validation": {
           "badUserInput": "{{message}}",
           "entityNotInitialized": "Entity not initialised.",
+          "fileTooLarge": "The file is too large.",
           "formatNotSupported": "Format not supported.",
           "forumDiscussionCategory": "Invalid discussion category.",
           "groupNotInitialized": "Group not initialised.",
@@ -106,9 +112,11 @@
           "invalidStateTransition": "Invalid state transition.",
           "invalidTemplateType": "Invalid template type.",
           "invalidUuid": "Invalid identifier format.",
+          "mimeNotAllowed": "This file type isn't allowed here.",
           "notSupported": "Operation not supported.",
           "paginationOutOfBound": "Pagination input out of bounds.",
           "paginationParamNotFound": "Pagination parameter not found.",
+          "quotaExceeded": "There is not enough storage space left for this file.",
           "relationNotLoaded": "Relation not loaded."
         }
       }
@@ -217,11 +225,6 @@
         "editsNotSaved": "Your recent changes could not be saved and have been lost. Collaboration has stopped.",
         "serverShutdown": "The collaboration server is restarting — reconnecting…",
         "updateRejected": "Your last change couldn't be saved. Please try again."
-      },
-      "export": {
-        "title": "Save to Alkemio",
-        "description": "Save the scene in Alkemio and share it with others.",
-        "save": "Save to Alkemio"
       }
     },
     "memo": {
@@ -696,9 +699,11 @@
       },
       "detailedDescription": {
         "parentLink": " in <parentlink><parenticon /> {{spaceDisplayName}}</parentlink>"
-      }
+      },
+      "formerMember": "Former member"
     },
     "application-button": {
+      "joinPreviewUnavailable": "Couldn’t load the spaces you would join. Try again.",
       "acceptInvitation": {
         "full": "You are invited to become a $t(common.member) of this $t(common.space), please click here to accept",
         "short": "Accept Invitation"
@@ -736,6 +741,7 @@
       "goToSpace": "Go to $t(common.space)",
       "goToSubspace": "Go to $t(common.subspace)",
       "join": "Join",
+      "joinSpacesPreview": "You will join these spaces.",
       "joinSpaceFirst": {
         "full": "To become a $t(common.member) of this $t(common.subspace), first become a $t(common.member) of the parent $t(common.space)",
         "short": "Please join parent $t(common.space) first"
@@ -768,6 +774,60 @@
         "space": "Space notifications"
       },
       "type": {
+        "NATIVE_COMMENT_REPLY": {
+          "subject": "{{triggeredByName}} replied to your comment."
+        },
+        "NATIVE_DIRECT_MESSAGE": {
+          "subject": "{{triggeredByName}} sent you a DM"
+        },
+        "NATIVE_GROUP_MESSAGE": {
+          "subject": "{{triggeredByName}} sent a message in the group chat"
+        },
+        "NATIVE_FORUM_DISCUSSION": {
+          "subject": "{{triggeredByName}} started the forum discussion “{{discussionName}}”."
+        },
+        "NATIVE_MENTION": {
+          "subject": "{{triggeredByName}} mentioned you."
+        },
+        "NATIVE_ORGANIZATION_MENTION": {
+          "subject": "{{triggeredByName}} mentioned your organization."
+        },
+        "NATIVE_REACTION": {
+          "subject": "{{triggeredByName}} reacted to your post."
+        },
+        "NATIVE_SPACE_CREATED": {
+          "subject": "{{triggeredByName}} created the Space “{{spaceName}}”."
+        },
+        "NATIVE_GLOBAL_ROLE_CHANGED": {
+          "subject": "{{triggeredByName}} changed a role for {{userName}}."
+        },
+        "NATIVE_ASSOCIATE_INVITATION_RESPONSE": {
+          "subject": "{{triggeredByName}} responded to the invitation to associate with {{organizationName}}."
+        },
+        "NATIVE_SPACE_INVITATION_RESPONSE": {
+          "subject": "{{userName}} responded to the invitation to join {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_COMMENT": {
+          "subject": "{{triggeredByName}} commented on an event in the {{spaceName}} calendar."
+        },
+        "NATIVE_ORGANIZATION_SPACE_INVITATION": {
+          "subject": "There is news about the invitation for {{organizationName}} to join {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_EVENT": {
+          "subject": "{{triggeredByName}} added an event to the {{spaceName}} calendar."
+        },
+        "NATIVE_TEMPLATE_DEFAULTS_CLEARED": {
+          "subject": "The default template settings were cleared."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECIDED": {
+          "subject": "Your application to associate with {{organizationName}} has been decided."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_ACCEPTED": {
+          "subject": "Your application to associate with {{organizationName}} was accepted."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECLINED": {
+          "subject": "Your application to associate with {{organizationName}} was declined."
+        },
         "ORGANIZATION_ADMIN_MENTIONED": {
           "description": "{{message}}",
           "subject": "{{triggeredByName}} mentioned your $t(common.organization) in {{spaceName}}"
@@ -1057,9 +1117,12 @@
   },
   "delete": "Delete",
   "downNoticeBanner": {
-    "a11yLabel": "Planned maintenance notice",
+    "a11yLabel": "Platform status notice",
     "dismiss": "Dismiss notice",
-    "message": "Planned maintenance Friday 31 July, 21:00 CEST. The platform may be briefly unavailable."
+    "incident": "Ongoing incident: {{name}}",
+    "maintenanceInProgress": "Maintenance in progress: {{name}}",
+    "maintenanceScheduled": "Planned maintenance on {{date}}: {{name}}",
+    "viewStatus": "View status"
   },
   "edit": "Edit",
   "error": "Error",
@@ -1076,13 +1139,10 @@
       "alphaNumeric": "{{field}} can contain only lower case latin characters, numbers and hyphens",
       "field": "Field",
       "fieldNotPresent": "{{fieldName}} is not present",
-      "invalidEmail": "Invalid Email address",
-      "invalidUrl": "Invalid URL",
       "maxLength": "Exceeded the limit of {{max}} characters",
       "minLength": "{{field}} should be at least {{min}} symbols long",
       "nonBlank": "{{field}} must not consist of just spaces",
-      "required": "This field is required!",
-      "reservedTopLevelRoute": "This URL is reserved for the platform. Please choose another one."
+      "required": "This field is required!"
     }
   },
   "fullscreen": "Toggle full screen",
@@ -1131,6 +1191,7 @@
       "claim-missing": "You haven't verified your Cleverbase identity. Please verify your identity and try again or try another sign up method.",
       "invalid-credentials": "The email address or password you inserted is invalid. Please check your credentials and try again. Are you trying to sign up instead? You can do so by clicking the link above.",
       "login-flow-account-exists": "This email is already associated with an $t(common.account). If you previously signed up via LinkedIn, GitHub, or Microsoft, please use that login method. Otherwise, reset your password.",
+      "min-length": "Enter at least {{min_length}} characters.",
       "oidc-account-linking-conflict": "You tried to continue with {{provider}}, but an account with that email already exists. Sign in to that account below to confirm it's you - {{provider}} will then be connected to it, and you can use either sign-in method from now on.",
       "pick-password": "Pick a password for your $t(common.account)",
       "property-missing": "{{field}} is required.",
@@ -1149,7 +1210,6 @@
     "en": "English",
     "es": "Español",
     "fr": "Français",
-    "inContextTool": "In context translation",
     "nl": "Nederlands",
     "pt": "Português (Brasil)",
     "ua": "Українська"
@@ -1363,6 +1423,9 @@
             "committed": "Committed",
             "driftDetected": "Drift detected",
             "driftResolutionFailed": "Drift resolution failed",
+            "requested": "Requested",
+            "pending": "Pending",
+            "failed": "Failed",
             "driftResolved": "Drift resolved",
             "globalAdminNotificationFailed": "Committed — admin notification not sent",
             "newAddressNotificationFailed": "Committed — new-address notification not sent",
@@ -1374,7 +1437,8 @@
             "spaceAdminNotificationFailed": "Committed — space admin notification not sent",
             "unknown": "Unknown outcome"
           },
-          "success": "Login email changed to {{email}}. The user has been notified by email."
+          "success": "Login email changed to {{email}}. The user has been notified by email.",
+          "pending": "The change is pending until the identity provider confirms it."
         },
         "notifications": {
           "user-removed": "User removed successfully."
@@ -1421,7 +1485,12 @@
       "fullName": "$t(common.templateLibrary)"
     },
     "logout": {
-      "loading": "Signing off ..."
+      "loading": "Signing off ...",
+      "unavailable": "Sign out could not be completed. Please try again.",
+      "unknown": "Sign out could not be confirmed. The identity provider session may still be active.",
+      "cleanupUnavailable": "You are signed out, but local cleanup could not be completed. Please try again.",
+      "pushCleanupUnavailable": "You are signed out, but notification cleanup is incomplete on this device.",
+      "continue": "Continue"
     },
     "recovery": {
       "cooldown": {
@@ -1635,6 +1704,19 @@
     "learnMore": "Learn more",
     "contactSupport": "Contact support",
     "mentionUnavailable": "Temporarily unavailable"
+  },
+  "fileSelection": {
+    "uploading": "Uploading…",
+    "notAdded_one": "{{count}} file was not added",
+    "notAdded_other": "{{count}} files were not added",
+    "reason": {
+      "limit": "more than 25 files were selected",
+      "type": "this file type is not accepted",
+      "size": "larger than {{maxMb}} MB",
+      "failed": "the upload failed"
+    },
+    "dismiss": "Dismiss",
+    "saveBlocked": "Wait for the files to finish uploading"
   },
   "appDownload": {
     "failed": "The file could not be downloaded."

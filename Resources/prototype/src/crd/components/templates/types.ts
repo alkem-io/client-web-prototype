@@ -65,6 +65,7 @@ export type TemplateCardData = {
   url?: string;
   /** Owning pack name etc. — only set in library / account-source contexts. */
   ownerLabel?: string;
+  ownerUrl?: string;
   /**
    * Classification-only card header data (product#2161): the card renders a
    * cardinality badge + a preview of the value set (authored order, FR-002b)
@@ -236,6 +237,7 @@ export type TemplatePreviewDialogProps = {
   header: TemplateCardData;
   content?: TemplateContent;
   contentLoading: boolean;
+  contentError?: string;
   /** Shown only when the viewer may edit this template. */
   onEdit?: () => void;
 };
@@ -340,6 +342,8 @@ export type TemplateFormDialogProps = {
   perTypeFormSlot: ReactNode;
   /** True while the create/update mutation (+ any uploads) is in flight — disables Save, shows aria-busy. */
   submitting: boolean;
+  /** True while a reference file of the form is uploading — disables Save only. */
+  uploading?: boolean;
   onSubmit: () => void;
   /** Closing with unsaved changes triggers an internal DiscardChangesDialog when `isDirty` is true. */
   onCancel: () => void;
@@ -365,6 +369,8 @@ export type CommunityGuidelinesTemplateFormProps = {
   onReferenceFileUpload?: (file: File) => Promise<string | null>;
   /** `accept` attribute for the references file picker. */
   referenceUploadAccept?: string;
+  /** Disables the references paperclips (e.g. while the template saves). */
+  disabled?: boolean;
 } & MarkdownUploadProps;
 export type ClassificationTemplateFormProps = {
   value: ClassificationTemplateValues;
@@ -427,6 +433,7 @@ type TemplatePickerCommon = {
   /** The lazily-loaded preview content; `undefined` while loading. */
   previewContent?: TemplateContent;
   previewLoading: boolean;
+  previewNotice?: string;
   className?: string;
 };
 

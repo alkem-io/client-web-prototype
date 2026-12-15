@@ -40,6 +40,10 @@
     "homeSpaceSettings": "Instellingen Home Space",
     "private": "Privé"
   },
+  "myTasks": {
+    "title": "Mijn taken",
+    "untitled": "Naamloze taak"
+  },
   "activity": {
     "spacesTitle": "Laatste activiteit in mijn Spaces",
     "personalTitle": "Mijn laatste activiteit",
@@ -187,6 +191,11 @@
     "createSpaceDescription": "Begin met samenwerken door je eerste space te maken"
   },
   "pendingMemberships": {
+    "withdraw": {
+      "action": "Aanvraag intrekken",
+      "description": "Je kunt later opnieuw een aanvraag indienen voor deze space.",
+      "confirm": "Intrekken"
+    },
     "title": "Openstaande Lidmaatschappen",
     "empty": "Je hebt geen openstaande uitnodigingen of aanvragen.",
     "loading": "Openstaande lidmaatschappen laden",
@@ -211,8 +220,7 @@
     "orgInvitationDialog": {
       "title": "Uitnodiging voor {{organizationName}}",
       "accept": "Accepteren",
-      "role": "Rol",
-      "spacesToJoin": "Bij acceptatie wordt de organisatie lid van: {{spaces}}"
+      "role": "Rol"
     },
     "orgAssociateInvitationsSection": "Uitnodigingen als betrokkene",
     "orgAssociateApplicationsSection": "Aanvragen als betrokkene",

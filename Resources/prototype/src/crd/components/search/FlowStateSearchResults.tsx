@@ -9,7 +9,7 @@ import { Button } from '@/crd/primitives/button';
  * `loading` (skeleton, FR-023) and `empty` (FR-015) and `error` (FR-021) are
  * distinct; `appending` (footer spinner, FR-023) keeps prior results visible.
  */
-export type FlowStateSearchStatus = 'loading' | 'results' | 'empty' | 'error';
+export type FlowStateSearchStatus = 'loading' | 'results' | 'empty' | 'error' | 'notAvailable';
 
 export type FlowStateSearchLabels = {
   /** Empty-result message — distinct from the error message (FR-015). */
@@ -19,14 +19,16 @@ export type FlowStateSearchLabels = {
   errorTitle: string;
   errorDescription: string;
   retry: string;
+  /** The search is not served yet (WP-SRCH1): a specific in-place notice, no retry. */
+  notAvailable: string;
   /** Accessible label for the first-page skeleton (FR-023). */
   loadingLabel: string;
   /** Accessible label for the footer append spinner (FR-023). */
   appendingLabel: string;
 };
 
-export type FlowStateSearchResultsProps = {
-  status: FlowStateSearchStatus;
+type ServedSearchResultsProps = {
+  status: Exclude<FlowStateSearchStatus, 'notAvailable'>;
   /**
    * The rendered results — supplied by the consumer so the scoped search reuses
    * the *default* callout feed presentation (FR-016) rather than a bespoke search
@@ -48,6 +50,10 @@ export type FlowStateSearchResultsProps = {
   className?: string;
 };
 
+export type FlowStateSearchResultsProps =
+  | ServedSearchResultsProps
+  | { status: 'notAvailable'; labels: Pick<FlowStateSearchLabels, 'notAvailable'>; className?: string };
+
 const SKELETON_COUNT = 3;
 
 /**
@@ -58,16 +64,21 @@ const SKELETON_COUNT = 3;
  * `children` — the default callout feed — so scoped search looks identical to
  * browsing the tab (FR-016), just filtered to the matches.
  */
-export function FlowStateSearchResults({
-  status,
-  children,
-  appending,
-  onRetry,
-  sentinelRef,
-  hasMore,
-  labels,
-  className,
-}: FlowStateSearchResultsProps) {
+export function FlowStateSearchResults(props: FlowStateSearchResultsProps) {
+  if (props.status === 'notAvailable') {
+    return (
+      <output
+        className={cn(
+          'block rounded-xl border border-border bg-card p-8 text-center text-body text-muted-foreground',
+          props.className
+        )}
+      >
+        {props.labels.notAvailable}
+      </output>
+    );
+  }
+
+  const { status, children, appending, onRetry, sentinelRef, hasMore, labels, className } = props;
   if (status === 'loading') {
     return (
       <output aria-label={labels.loadingLabel} className={cn('block space-y-6', className)}>

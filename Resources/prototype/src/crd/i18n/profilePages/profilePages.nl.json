@@ -134,6 +134,8 @@
         "admin": "Beheerder",
         "owner": "Eigenaar"
       },
+      "acceptError": "Accepteren mislukt — probeer opnieuw",
+      "declineError": "Weigeren mislukt — probeer opnieuw",
       "offeredRole": {
         "associate": "Betrokkene",
         "associateAdmin": "Betrokkene + Beheerder",

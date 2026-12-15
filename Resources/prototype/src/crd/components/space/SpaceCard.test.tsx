@@ -1,10 +1,17 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { CompactSpaceCard } from '../dashboard/CompactSpaceCard';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock('@/crd/lib/observeElementSize', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/crd/lib/observeElementSize')>();
+  return { observeElementSize: vi.fn(actual.observeElementSize) };
+});
+
+import { observeElementSize } from '@/crd/lib/observeElementSize';
 import { SpaceCard, type SpaceCardData } from './SpaceCard';
 
 /**
@@ -55,9 +62,52 @@ afterEach(() => {
 });
 
 describe('SpaceCard (characterisation)', () => {
+  test('loads its banner and avatar images eagerly, as legacy (no loading="lazy")', () => {
+    const { container } = render(<SpaceCard space={fullFixture} />);
+    expect(container.querySelectorAll('img').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('img[loading]')).toHaveLength(0);
+  });
+
+  test('loads every image lazily with the lazy-loading feature', () => {
+    const { container } = render(<SpaceCard space={fullFixture} lazyLoading={true} />);
+    const images = container.querySelectorAll('img');
+    expect(images.length).toBeGreaterThan(1);
+    expect(container.querySelectorAll('img[loading="lazy"]')).toHaveLength(images.length);
+  });
+
+  test('observes tag sizes in one shared batch only with the lazy-loading feature', () => {
+    const batchedArgs = () => vi.mocked(observeElementSize).mock.calls.map(call => call[2]);
+    vi.mocked(observeElementSize).mockClear();
+    render(<SpaceCard space={fullFixture} lazyLoading={true} />);
+    expect(batchedArgs().length).toBeGreaterThan(1);
+    expect(batchedArgs().every(Boolean)).toBe(true);
+    cleanup();
+    vi.mocked(observeElementSize).mockClear();
+    render(<SpaceCard space={fullFixture} />);
+    expect(batchedArgs().length).toBeGreaterThan(1);
+    expect(batchedArgs().some(Boolean)).toBe(false);
+  });
+
   test('renders a banner image when bannerImageUrl is set (not the gradient fallback)', () => {
     const { container } = render(<SpaceCard space={fullFixture} />);
-    expect(container.querySelector('.aspect-video img')).not.toBeNull();
+    expect(container.querySelector('.aspect-video img')).toHaveAttribute('src', fullFixture.bannerImageUrl);
+  });
+
+  test('requests the card size for File banners on both space cards', () => {
+    const banner = '/api/files/01940000-0000-7000-8000-000000000000';
+    const card = render(<SpaceCard space={{ ...fullFixture, bannerImageUrl: banner }} />);
+    expect(card.container.querySelector('.aspect-video img')).toHaveAttribute('src', `${banner}?size=card`);
+    const compact = render(
+      <CompactSpaceCard
+        id="recent"
+        name="Recent space"
+        href="/space/recent"
+        bannerUrl={banner}
+        isPrivate={false}
+        isHomeSpace={false}
+      />
+    );
+    expect(compact.container.querySelector('img')).toHaveAttribute('src', `${banner}?size=card`);
   });
 
   test('renders the gradient fallback when bannerImageUrl is missing', () => {
@@ -137,7 +187,24 @@ describe('SpaceCard (characterisation)', () => {
     // control is a <button>, not a second <a>).
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute('href')).toBe('/space/alpha');
-    links[0].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    links[0].dispatchEvent(click);
     expect(onClick).toHaveBeenCalledWith(fullFixture);
+    expect(click.defaultPrevented).toBe(true);
+  });
+
+  test.each([
+    ['Ctrl', { ctrlKey: true }],
+    ['Cmd', { metaKey: true }],
+    ['Shift', { shiftKey: true }],
+    ['Alt', { altKey: true }],
+    ['the middle button', { button: 1 }],
+  ])('leaves a click with %s to the browser, so the link still opens in a new tab', (_name, init) => {
+    const onClick = vi.fn();
+    const { container } = render(<SpaceCard space={fullFixture} onClick={onClick} />);
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+    container.querySelector('a[href]')?.dispatchEvent(click);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(click.defaultPrevented).toBe(false);
   });
 });

@@ -7,7 +7,12 @@
     "guestNameLabel": "Nombre de invitado",
     "joinButton": "Unirse como invitado",
     "joiningButton": "Uniéndose...",
-    "signInButton": "Iniciar sesión en Alkemio"
+    "signInButton": "Iniciar sesión en Alkemio",
+    "error": {
+      "required": "Introduce un nombre.",
+      "tooLong": "El nombre puede tener 50 caracteres como máximo.",
+      "invalidCharacters": "El nombre solo puede contener letras, números, espacios, guiones y guiones bajos."
+    }
   },
   "error": {
     "notFound": {
@@ -17,6 +22,14 @@
     "serverError": {
       "title": "Algo salió mal",
       "message": "No pudimos cargar esta pizarra. Inténtalo de nuevo."
+    },
+    "invalidOffer": {
+      "title": "Enlace no válido",
+      "message": "Este enlace a la pizarra no es válido. Pide un enlace nuevo a quien lo compartió."
+    },
+    "sessionEnded": {
+      "title": "Sesión finalizada",
+      "message": "Tu sesión ha finalizado. Inténtalo de nuevo para abrir esta pizarra."
     },
     "retry": "Reintentar"
   },
@@ -69,12 +82,6 @@
         "generic": "No puedes editar esta pizarra por alguna de las siguientes razones:\n\n- Has estado inactivo durante 2 horas o más\n- No eres miembro del espacio\n- Este espacio solo permite un editor de pizarra a la vez\n- Este espacio permite más editores, pero se ha alcanzado el máximo."
       }
     }
-  },
-  "disconnected": {
-    "reconnect": "Reconectar",
-    "reloadPage": "Recargar página",
-    "countdown": "({{seconds}}s)",
-    "close": "Cerrar"
   },
   "preview": {
     "editButton": "Editar los ajustes de vista previa de la pizarra",

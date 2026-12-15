@@ -1,5 +1,6 @@
 import { Bookmark, FileText, Link2, Mail, Phone, User as UserIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { USER_NAME_LIMITS } from '@/core/ui/forms/field-length.constants';
 import { CityAutocompleteInput } from '@/crd/components/common/CityAutocompleteInput';
 import { CountryCombobox } from '@/crd/components/common/CountryCombobox';
 import { SettingsSection } from '@/crd/components/common/SettingsSection';
@@ -24,7 +25,7 @@ import type { UserProfileViewProps } from './UserProfileTabView.types';
  * commits immediately.
  */
 export function UserProfileTabView(props: UserProfileViewProps) {
-  const { t } = useTranslation('crd-contributorSettings');
+  const { t } = useTranslation(['crd-contributorSettings', 'crd-common']);
   const {
     values,
     countries,
@@ -34,6 +35,7 @@ export function UserProfileTabView(props: UserProfileViewProps) {
     disabled = false,
     onChange,
     onReferencesChange,
+    referencesKey,
     onReferenceFileUpload,
     referenceUploadAccept,
     onUpdateRecognizedReference,
@@ -58,6 +60,7 @@ export function UserProfileTabView(props: UserProfileViewProps) {
   }
 
   const requiredError = (value: string, message: string) => (value.trim() ? undefined : message);
+  const limitHint = (max: number) => t('crd-common:common.field-max-length', { max });
 
   return (
     <div inert={disabled} aria-busy={disabled} className="flex flex-col items-start gap-8 lg:flex-row">
@@ -71,6 +74,8 @@ export function UserProfileTabView(props: UserProfileViewProps) {
             <TextField
               label={t('user.profile.identity.displayName.label')}
               hint={t('user.profile.identity.displayName.hint')}
+              maxLength={USER_NAME_LIMITS.displayName}
+              limitHint={limitHint(USER_NAME_LIMITS.displayName)}
               value={values.displayName}
               error={requiredError(values.displayName, t('user.profile.identity.displayName.required'))}
               onChange={next => onChange({ displayName: next })}
@@ -79,6 +84,8 @@ export function UserProfileTabView(props: UserProfileViewProps) {
               <TextField
                 label={t('user.profile.identity.firstName.label')}
                 hint={t('user.profile.identity.firstName.hint')}
+                maxLength={USER_NAME_LIMITS.firstName}
+                limitHint={limitHint(USER_NAME_LIMITS.firstName)}
                 value={values.firstName}
                 error={requiredError(values.firstName, t('user.profile.identity.firstName.required'))}
                 onChange={next => onChange({ firstName: next })}
@@ -86,6 +93,8 @@ export function UserProfileTabView(props: UserProfileViewProps) {
               <TextField
                 label={t('user.profile.identity.lastName.label')}
                 hint={t('user.profile.identity.lastName.hint')}
+                maxLength={USER_NAME_LIMITS.lastName}
+                limitHint={limitHint(USER_NAME_LIMITS.lastName)}
                 value={values.lastName}
                 error={requiredError(values.lastName, t('user.profile.identity.lastName.required'))}
                 onChange={next => onChange({ lastName: next })}
@@ -172,14 +181,25 @@ export function UserProfileTabView(props: UserProfileViewProps) {
         >
           {/* Spec 097 FR-021a (#10180): contact details sit with the social links. */}
           <div className="mb-4">
-            <TextField
-              label={t('user.profile.identity.phone.label')}
-              hint={t('user.profile.identity.phone.hint')}
-              value={values.phone}
-              icon={Phone}
-              error={isValidPhoneOrEmpty(values.phone) ? undefined : t('user.profile.identity.phone.invalidFormat')}
-              onChange={next => onChange({ phone: next })}
-            />
+            {values.phone === null ? (
+              // No phone read: the field says so instead of showing an empty number.
+              <TextField
+                label={t('user.profile.identity.phone.label')}
+                hint={t('user.profile.identity.phone.unavailable')}
+                value=""
+                icon={Phone}
+                readOnly={true}
+              />
+            ) : (
+              <TextField
+                label={t('user.profile.identity.phone.label')}
+                hint={t('user.profile.identity.phone.hint')}
+                value={values.phone}
+                icon={Phone}
+                error={isValidPhoneOrEmpty(values.phone) ? undefined : t('user.profile.identity.phone.invalidFormat')}
+                onChange={next => onChange({ phone: next })}
+              />
+            )}
           </div>
           <SocialLinksFields
             values={{
@@ -203,6 +223,7 @@ export function UserProfileTabView(props: UserProfileViewProps) {
           defaultOpen={false}
         >
           <ReferencesEditor
+            key={referencesKey}
             rows={values.references.map(r => ({ id: r.id, name: r.name, uri: r.uri, description: r.description }))}
             onChange={onReferencesChange}
             onFileUpload={onReferenceFileUpload}

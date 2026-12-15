@@ -40,6 +40,10 @@
     "homeSpaceSettings": "Configuración del espacio de inicio",
     "private": "Privado"
   },
+  "myTasks": {
+    "title": "Mis tareas",
+    "untitled": "Tarea sin título"
+  },
   "activity": {
     "spacesTitle": "Última actividad en mis Espacios",
     "personalTitle": "Mi última actividad",
@@ -187,6 +191,11 @@
     "createSpaceDescription": "Comienza a colaborar creando tu primer espacio"
   },
   "pendingMemberships": {
+    "withdraw": {
+      "action": "Retirar la solicitud",
+      "description": "Puedes volver a solicitar el acceso a este espacio más adelante.",
+      "confirm": "Retirar"
+    },
     "title": "Membresías Pendientes",
     "empty": "No tienes invitaciones o solicitudes abiertas.",
     "loading": "Cargando membresías pendientes",
@@ -211,8 +220,7 @@
     "orgInvitationDialog": {
       "title": "Invitación para {{organizationName}}",
       "accept": "Aceptar",
-      "role": "Rol",
-      "spacesToJoin": "Al aceptar se une a: {{spaces}}"
+      "role": "Rol"
     },
     "orgAssociateInvitationsSection": "Invitaciones como Asociado",
     "orgAssociateApplicationsSection": "Solicitudes como Asociado",

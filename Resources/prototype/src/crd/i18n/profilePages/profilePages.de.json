@@ -134,6 +134,8 @@
         "admin": "Admin",
         "owner": "Eigentümer"
       },
+      "acceptError": "Annahme fehlgeschlagen – bitte erneut versuchen",
+      "declineError": "Ablehnen fehlgeschlagen – bitte erneut versuchen",
       "offeredRole": {
         "associate": "Assoziiert",
         "associateAdmin": "Assoziiert + Admin",

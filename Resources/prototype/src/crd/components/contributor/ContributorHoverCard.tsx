@@ -15,6 +15,8 @@ export type ContributorPreviewData = Pick<
 > & {
   /** The previewed contributor is the viewer. */
   self?: boolean;
+  /** The server refused the lookup of whether this person accepts messages: Message stays off and says why. */
+  messageUnavailable?: boolean;
 };
 
 type ContributorHoverCardProps = {
@@ -100,6 +102,9 @@ export function ContributorHoverCard({ contributor, onMessage, children }: Contr
             </IconButton>
           )}
         </div>
+        {contributor.messageUnavailable && onMessage && (
+          <p className="mt-2 text-caption text-muted-foreground">{t('contributors.card.messageUnavailable')}</p>
+        )}
         <PreviewDetails contributor={contributor} taglineClassName="line-clamp-2" tagRows={1} />
       </HoverCardContent>
     </HoverCard>

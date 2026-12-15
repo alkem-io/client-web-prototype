@@ -183,6 +183,7 @@
     "replaceFlow": {
       "button": "Remplacer le flux d'innovation",
       "loading": "Chargement du nouveau flux…",
+      "error": "Le remplacement du flux d'innovation a échoué. Le flux est inchangé — veuillez réessayer.",
       "applyDialog": {
         "title": "Appliquer un nouveau modèle",
         "description": "Vous êtes sur le point d'appliquer un nouveau modèle. Cette action supprimera définitivement votre flux d'innovation actuel. Cependant, les publications existantes liées aux différentes phases seront conservées et regroupées sous la première phase de la nouvelle configuration.<br/><br/>Veuillez choisir l'une des options suivantes :",
@@ -680,6 +681,7 @@
       "cancel": "Annuler"
     },
     "empty": "Pas encore d'actualités.",
+    "unavailable": "Les actualités sont indisponibles pour le moment.",
     "unknownAuthor": "Auteur inconnu",
     "message": {
       "actions": "Actions de l'actualité",
@@ -779,6 +781,8 @@
       "title": "Visibilité",
       "public": "Public",
       "publicDescription": "Cet espace et son contenu sont visibles par tous sur la plateforme. Les utilisateurs ne peuvent contribuer que s'ils sont membres.",
+      "registered": "Utilisateurs connectés",
+      "registeredDescription": "Cet espace et son contenu sont visibles par toutes les personnes connectées à la plateforme ; les visiteurs non connectés ne peuvent pas voir son contenu. Les utilisateurs ne peuvent contribuer que s’ils sont membres.",
       "publicDescription_subspace": "Ce sous-espace et son contenu sont visibles par tous sur la plateforme. Les utilisateurs ne peuvent contribuer que s'ils sont membres.",
       "private": "Privé",
       "privateDescription": "Cet espace est visible par tous sur la plateforme, mais le contenu n'est visible que par les membres.",

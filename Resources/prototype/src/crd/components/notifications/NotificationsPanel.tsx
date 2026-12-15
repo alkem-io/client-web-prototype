@@ -1,6 +1,7 @@
 import { BellOff, MailOpen, RefreshCw, Settings, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EndSentinel } from '@/crd/components/common/EndSentinel';
 import { NotificationItem } from '@/crd/components/notifications/NotificationItem';
 import { useScreenSize } from '@/crd/hooks/useMediaQuery';
 import type { CrdNotificationFilter, CrdNotificationItemData } from '@/crd/layouts/types';
@@ -20,6 +21,9 @@ type NotificationsPanelProps = {
   filters: CrdNotificationFilter[];
   selectedFilter: string;
   loading?: boolean;
+  busy?: boolean;
+  error?: string;
+  onRetry?: () => void;
   hasMore?: boolean;
   /** Newer notifications than the listed ones exist; the panel offers to show them. */
   hasNewNotifications?: boolean;
@@ -54,6 +58,9 @@ export function NotificationsPanel({
   filters,
   selectedFilter,
   loading,
+  busy,
+  error,
+  onRetry,
   hasMore,
   hasNewNotifications,
   settingsHref,
@@ -70,18 +77,19 @@ export function NotificationsPanel({
   const { isSmallScreen } = useScreenSize();
   const listRef = useRef<HTMLDivElement>(null);
 
-  const showEmpty = items.length === 0 && !loading;
+  const showEmpty = items.length === 0 && !loading && !error;
   const showSkeletons = loading && items.length === 0;
 
   return (
     <Dialog open={open} onOpenChange={isOpen => !isOpen && onClose()}>
       <DialogContent
         className={cn(
-          'max-w-none h-[100dvh] sm:h-[560px] md:h-[600px] sm:max-w-lg md:max-w-xl rounded-none sm:rounded-lg p-0 gap-0 overflow-hidden flex flex-col',
+          'max-w-none h-[100dvh] max-h-[100dvh] sm:h-[560px] md:h-[600px] sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg md:max-w-xl rounded-none sm:rounded-lg p-0 gap-0 overflow-hidden flex flex-col',
           // Full screen on a small screen, like the chat panel: pinned to the edges, no panel border.
           isSmallScreen && 'inset-0 translate-x-0 translate-y-0 border-none'
         )}
         hideClose={true}
+        aria-describedby={undefined}
       >
         {/* Header */}
         <div className="flex items-center justify-between pl-4 pr-2 py-2 sm:pr-2.5 sm:pt-[10px] sm:pb-3 border-b border-border bg-muted/30">
@@ -92,6 +100,7 @@ export function NotificationsPanel({
               size="icon"
               className={headerButtonClass}
               aria-label={t('notifications.markAllRead')}
+              disabled={busy}
               onClick={onMarkAllRead}
             >
               <MailOpen aria-hidden="true" className={headerIconClass} />
@@ -124,6 +133,7 @@ export function NotificationsPanel({
                 variant={selectedFilter === filter.key ? 'secondary' : 'ghost'}
                 size="sm"
                 className="h-7 text-caption rounded-full shrink-0"
+                disabled={busy}
                 onClick={() => onFilterChange(filter.key)}
               >
                 {filter.hasUnread && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary shrink-0" />}
@@ -134,7 +144,7 @@ export function NotificationsPanel({
         )}
 
         {/* Notification list */}
-        <div ref={listRef} className="flex-1 overflow-y-auto">
+        <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
           {/* New notifications: offered, never pushed in above what the user is reading */}
           <div aria-live="polite" className="sticky top-0 z-10">
             {hasNewNotifications && onShowNewNotifications && (
@@ -154,6 +164,14 @@ export function NotificationsPanel({
               </div>
             )}
           </div>
+          {error && (
+            <div className="flex items-center justify-between gap-2 p-4">
+              <p role="alert">{error}</p>
+              <Button variant="outline" onClick={onRetry}>
+                {t('notifications.retry')}
+              </Button>
+            </div>
+          )}
           {showSkeletons && (
             <output aria-label={t('notifications.loading')}>
               {Array.from({ length: 5 }).map((_, i) => (
@@ -168,10 +186,10 @@ export function NotificationsPanel({
               <NotificationItem
                 key={item.id}
                 notification={item}
-                onClick={onNotificationClick}
-                onRead={onRead}
-                onUnread={onUnread}
-                onArchive={onArchive}
+                onClick={busy ? undefined : onNotificationClick}
+                onRead={busy ? undefined : onRead}
+                onUnread={busy ? undefined : onUnread}
+                onArchive={busy ? undefined : onArchive}
               />
             ))}
 
@@ -186,14 +204,7 @@ export function NotificationsPanel({
             </div>
           )}
 
-          {/* Load more */}
-          {hasMore && items.length > 0 && !loading && (
-            <div className="flex justify-center p-3 border-t border-border bg-muted/30">
-              <Button variant="ghost" size="sm" className="w-full h-8 text-caption" onClick={onLoadMore}>
-                {t('notifications.loadMore')}
-              </Button>
-            </div>
-          )}
+          <EndSentinel onVisible={hasMore && items.length > 0 && !loading && !busy ? onLoadMore : undefined} />
 
           {/* Loading more indicator */}
           {loading && items.length > 0 && (

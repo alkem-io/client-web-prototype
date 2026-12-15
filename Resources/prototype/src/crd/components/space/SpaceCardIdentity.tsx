@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CollapsibleTagList } from '@/crd/components/common/CollapsibleTagList';
 import { StackedAvatars } from '@/crd/components/common/StackedAvatars';
 import { backgroundGradient } from '@/crd/lib/backgroundGradient';
-import { cn } from '@/crd/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/crd/primitives/avatar';
+import { cn, fileImageSize } from '@/crd/lib/utils';
 import type { SpaceCardData, SpaceLead } from './SpaceCard';
 
 // Label keys for the visibilities that get a banner ribbon. `active` is intentionally
@@ -31,6 +30,8 @@ export type SpaceCardIdentityProps = {
    * identity block sits against a divider instead of the card's own edge.
    */
   bannerClassName?: string;
+  /** The Config feature lazy-loading (S30-LAZY-LOAD-FLAG): images load as they come into view. */
+  lazyLoading?: boolean;
 };
 
 /**
@@ -42,7 +43,13 @@ export type SpaceCardIdentityProps = {
  * divs — banner, body) so composing it inside `SpaceCard`'s `<article>` produces
  * the exact same DOM as before the extraction; no extra wrapper element.
  */
-export function SpaceCardIdentity({ space, onParentClick, nameSlot, bannerClassName }: SpaceCardIdentityProps) {
+export function SpaceCardIdentity({
+  space,
+  onParentClick,
+  nameSlot,
+  bannerClassName,
+  lazyLoading,
+}: SpaceCardIdentityProps) {
   const { t } = useTranslation(['crd-exploreSpaces', 'crd-common']);
 
   return (
@@ -52,8 +59,9 @@ export function SpaceCardIdentity({ space, onParentClick, nameSlot, bannerClassN
         <div className={cn('overflow-hidden rounded-t-xl aspect-video', bannerClassName)}>
           {space.bannerImageUrl ? (
             <img
-              src={space.bannerImageUrl}
+              src={fileImageSize(space.bannerImageUrl, 'card')}
               alt={space.name}
+              loading={lazyLoading ? 'lazy' : undefined}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
@@ -94,19 +102,29 @@ export function SpaceCardIdentity({ space, onParentClick, nameSlot, bannerClassN
               <span className="sr-only">{t('crd-common:pinned')}</span>
             </span>
           )}
-          <div
-            className={cn(
-              'flex items-center gap-1 px-2 py-1 rounded-full backdrop-blur-sm text-badge',
-              space.isPrivate ? 'bg-foreground/50 text-primary-foreground' : 'bg-background/85 text-foreground'
-            )}
-          >
-            {space.isPrivate ? (
-              <Lock aria-hidden="true" className="size-2.5" />
-            ) : (
-              <Globe aria-hidden="true" className="size-2.5" />
-            )}
-            <span>{space.isPrivate ? t('crd-common:private') : t('crd-common:public')}</span>
-          </div>
+          {(space.isLocked || typeof space.isPrivate === 'boolean') && (
+            <div
+              className={cn(
+                'flex items-center gap-1 px-2 py-1 rounded-full backdrop-blur-sm text-badge',
+                space.isLocked || space.isPrivate
+                  ? 'bg-foreground/50 text-primary-foreground'
+                  : 'bg-background/85 text-foreground'
+              )}
+            >
+              {space.isLocked || space.isPrivate ? (
+                <Lock aria-hidden="true" className="size-2.5" />
+              ) : (
+                <Globe aria-hidden="true" className="size-2.5" />
+              )}
+              <span>
+                {space.isLocked
+                  ? t('spaces.locked')
+                  : space.isPrivate
+                    ? t('crd-common:private')
+                    : t('crd-common:public')}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Space avatar — overlaps banner and card body. L0 cards (hideAvatar=true) suppress
@@ -114,6 +132,7 @@ export function SpaceCardIdentity({ space, onParentClick, nameSlot, bannerClassN
         {!space.hideAvatar && (
           <div className="absolute left-4 -bottom-[18px] z-10">
             <StackedAvatars
+              loading={lazyLoading ? 'lazy' : undefined}
               primary={{
                 initials: space.initials,
                 avatarColor: space.avatarColor,
@@ -182,7 +201,7 @@ export function SpaceCardIdentity({ space, onParentClick, nameSlot, bannerClassN
               e.stopPropagation();
             }}
           >
-            <CollapsibleTagList tags={space.tags} />
+            <CollapsibleTagList tags={space.tags} batched={lazyLoading} />
           </div>
         )}
       </div>
@@ -195,6 +214,7 @@ const MAX_VISIBLE_LEADS = 4;
 export type SpaceCardLeadsProps = {
   leads: SpaceLead[];
   className?: string;
+  lazyLoading?: boolean;
 };
 
 /**
@@ -202,8 +222,9 @@ export type SpaceCardLeadsProps = {
  * so the expanded card's footer (which additionally carries a call-to-action) can
  * reuse this exact block.
  */
-export function SpaceCardLeads({ leads, className }: SpaceCardLeadsProps) {
+export function SpaceCardLeads({ leads, className, lazyLoading }: SpaceCardLeadsProps) {
   const { t } = useTranslation(['crd-exploreSpaces', 'crd-common']);
+
   const visibleLeads = leads.slice(0, MAX_VISIBLE_LEADS);
   const overflowCount = leads.length - MAX_VISIBLE_LEADS;
 
@@ -214,21 +235,33 @@ export function SpaceCardLeads({ leads, className }: SpaceCardLeadsProps) {
       <span className="text-label text-muted-foreground uppercase">{t('crd-common:leads')}</span>
       <div className="flex -space-x-2">
         {visibleLeads.map(lead => (
-          <Avatar
+          <span
             key={lead.name}
-            className="size-[26px] border-2 border-card"
+            role="img"
+            className="relative flex size-[26px] shrink-0 overflow-hidden rounded-full border-2 border-card"
             aria-label={`${lead.name} (${t(`crd-common:leadType.${lead.type}`)})`}
           >
-            <AvatarImage src={lead.avatarUrl} alt="" />
-            <AvatarFallback
+            {lead.avatarUrl && (
+              <img
+                key={lead.avatarUrl}
+                src={fileImageSize(lead.avatarUrl, 'small')}
+                alt=""
+                loading={lazyLoading ? 'lazy' : undefined}
+                className="peer invisible absolute inset-0 aspect-square size-full data-[loaded=true]:visible"
+                onLoad={event => {
+                  event.currentTarget.dataset.loaded = 'true';
+                }}
+              />
+            )}
+            <span
               className={cn(
-                'text-badge',
+                'flex size-full items-center justify-center rounded-full text-badge peer-data-[loaded=true]:invisible',
                 lead.type === 'org' ? 'bg-accent text-accent-foreground' : 'bg-secondary text-secondary-foreground'
               )}
             >
               {lead.name.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+            </span>
+          </span>
         ))}
         {overflowCount > 0 && (
           <span className="flex items-center justify-center size-[26px] border-2 border-card rounded-full bg-muted text-badge text-muted-foreground">

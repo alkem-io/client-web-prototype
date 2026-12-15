@@ -12,7 +12,7 @@ import type { SearchFilterOption } from './SearchResultSection';
 import { SearchResultSection } from './SearchResultSection';
 import { type SearchScopeData, SearchTagInput } from './SearchTagInput';
 
-export type SearchOverlayState = 'empty' | 'loading' | 'results' | 'no-results';
+export type SearchOverlayState = 'empty' | 'loading' | 'results' | 'no-results' | 'unavailable';
 
 export type SearchOverlayCategory = {
   id: SearchCategoryId;
@@ -42,8 +42,11 @@ export type SearchOverlayProps = {
   categories: SearchOverlayCategory[];
   /** All categories including those with 0 results, shown in the sidebar */
   allSidebarCategories?: SidebarCategory[];
+  totalResults?: number;
   disclaimer: string;
   noResultsTerms: string;
+  /** The search's refusal, shown in the 'unavailable' state (the server does not serve it, or refused it). */
+  unavailableMessage?: string;
   onSearchAll?: () => void;
 };
 
@@ -61,8 +64,10 @@ export function SearchOverlay({
   onScopeChange,
   categories,
   allSidebarCategories,
+  totalResults,
   disclaimer,
   noResultsTerms,
+  unavailableMessage,
   onSearchAll,
 }: SearchOverlayProps) {
   const { t } = useTranslation('crd-search');
@@ -142,15 +147,17 @@ export function SearchOverlay({
 
   if (!isOpen) return null;
 
-  const totalResults = categories.reduce((sum, c) => sum + c.count, 0);
+  const resultCount = totalResults ?? categories.reduce((sum, c) => sum + c.count, 0);
   const statusMessage =
     state === 'loading'
       ? t('search.loading')
       : state === 'no-results'
         ? t('search.a11y.noResultsFound')
         : state === 'results'
-          ? t('search.a11y.resultsFound', { count: totalResults })
-          : '';
+          ? t('search.a11y.resultsFound', { count: resultCount })
+          : state === 'unavailable'
+            ? (unavailableMessage ?? '')
+            : '';
 
   const sidebarCategories: SidebarCategory[] =
     allSidebarCategories ??
@@ -232,8 +239,11 @@ export function SearchOverlay({
             onClose={onClose}
           />
 
-          {/* Screen-reader status announcement */}
-          <div aria-live="polite" aria-atomic="true" className="sr-only">
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className={state === 'results' ? 'px-5 md:px-6 pt-3 text-label text-muted-foreground' : 'sr-only'}
+          >
             {statusMessage}
           </div>
 
@@ -256,6 +266,14 @@ export function SearchOverlay({
                 <Loader2 aria-hidden="true" className="size-7 text-primary animate-spin" />
                 <p className="text-body text-muted-foreground">{t('search.loading')}</p>
               </output>
+            )}
+
+            {state === 'unavailable' && (
+              <div className="flex items-center justify-center p-8">
+                <p role="alert" className="text-body text-muted-foreground text-center">
+                  {unavailableMessage}
+                </p>
+              </div>
             )}
 
             {state === 'no-results' && (

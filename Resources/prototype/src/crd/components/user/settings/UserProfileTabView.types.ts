@@ -58,7 +58,8 @@ export type UserProfileFormValues = {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string;
+  /** null when the phone is masked: the field shows unavailable. */
+  phone: string | null;
   tagline: string;
   city: string;
   /** ISO code, never the localized country name. */
@@ -96,6 +97,8 @@ export type UserProfileViewProps = {
 
   /** Replace the arbitrary references list — the shared ReferencesEditor owns add/edit/remove + delete-confirm. */
   onReferencesChange: (rows: ReferenceRow[]) => void;
+  /** Keys the references editor: a new value remounts it, dropping its pending uploads. */
+  referencesKey?: React.Key;
   /** Reference file-upload (paperclip) — passed through to the shared editor. */
   onReferenceFileUpload?: (file: File) => Promise<string | null>;
   referenceUploadAccept?: string;

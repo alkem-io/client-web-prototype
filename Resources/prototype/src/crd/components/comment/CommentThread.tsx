@@ -32,6 +32,7 @@ export function CommentThread({
   currentUser,
   loading,
   canComment = true,
+  canReact = canComment,
   onReply,
   onDelete,
   onAddReaction,
@@ -104,6 +105,7 @@ export function CommentThread({
                 <CommentItem
                   comment={comment}
                   canComment={canComment}
+                  canReact={canReact}
                   isReplyOpen={isReplyOpen}
                   replyInputId={replyInputId}
                   onToggleReply={canComment ? () => toggleReply(comment.id) : undefined}
@@ -127,6 +129,7 @@ export function CommentThread({
                           <CommentItem
                             comment={reply}
                             canComment={canComment}
+                            canReact={canReact}
                             isReply={true}
                             isReplyOpen={isLastReply ? isReplyOpen : undefined}
                             replyInputId={isLastReply ? replyInputId : undefined}

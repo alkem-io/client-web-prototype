@@ -131,7 +131,8 @@
         "phone": {
           "label": "Telefon",
           "hint": "Optional. Wir geben sie nicht weiter.",
-          "invalidFormat": "Telefonnummer in nicht unterstütztem Format"
+          "invalidFormat": "Telefonnummer in nicht unterstütztem Format",
+          "unavailable": "Deine Telefonnummer ist noch nicht verfügbar."
         }
       },
       "aboutYou": {
@@ -218,6 +219,10 @@
         "member": "Mitglied"
       },
       "leave": {
+        "stepDown": "Rolle abgeben",
+        "stepDownAria": "Eine Rolle in {{name}} abgeben",
+        "roleDescription": "Möchtest du die Rolle {{role}} in {{spaceName}} abgeben?",
+        "roleSuccess": "Rolle entfernt.",
         "button": "Verlassen",
         "buttonAria": "{{name}} verlassen",
         "dialogTitle": "Diese Mitgliedschaft verlassen?",
@@ -391,7 +396,7 @@
       "deleteAccount": {
         "title": "Konto löschen",
         "description": "Löscht dein Alkemio-Konto dauerhaft.",
-        "cardBody": "Das Löschen deines Kontos ist sofort und endgültig. Dein Profil, deine Einstellungen, hochgeladene Dateien und Anmeldedaten werden entfernt und können nicht wiederhergestellt werden.",
+        "cardBody": "Ihre Anmeldedaten und personenbezogenen Daten werden dauerhaft gelöscht. Ihre Konto-ID bleibt in historischen Einträgen erhalten.",
         "trigger": "Konto löschen",
         "preflightError": "Es konnte nicht geprüft werden, ob dein Konto gelöscht werden kann - versuche es erneut.",
         "reauthFailed": "Deine Sitzung konnte nicht aktualisiert werden. Melde dich ab und wieder an und versuche es dann erneut.",
@@ -460,6 +465,7 @@
           "shownOnce": "Bewahren Sie diese Codes jetzt sicher auf. Sie werden nicht noch einmal angezeigt.",
           "title": "Wiederherstellungscodes"
         },
+        "recoveryCodesRemovedToo": "Ihre Wiederherstellungscodes werden ebenfalls entfernt, da sie nicht Ihr einziger zweiter Schritt sein können.",
         "remove": "Entfernen",
         "secondWay": {
           "added": "Ihre zweite Möglichkeit für den zweiten Schritt ist eingerichtet. Melden Sie sich erneut an, damit sie zählt.",
@@ -691,6 +697,9 @@
       }
     }
   },
+  "membershipInvitation": {
+    "spacesToJoin": "Beitritt bei Annahme:"
+  },
   "org": {
     "profile": {
       "identity": {
@@ -893,7 +902,6 @@
       "role": "Rolle",
       "roleMember": "Mitglied",
       "roleMemberLead": "Mitglied + Lead",
-      "spacesToJoin": "Bei Annahme wird beigetreten zu: {{spaces}}",
       "accept": "Annehmen",
       "decline": "Ablehnen",
       "acceptConfirmTitle": "Diese Einladung annehmen?",
@@ -1081,7 +1089,8 @@
       "declineLabel": "Ablehnen",
       "acceptInvitationConfirmTitle": "Einladung annehmen?",
       "acceptInvitationConfirmBody": "Möchten Sie die Einladung annehmen, {{name}} beizutreten?",
-      "acceptInvitationConfirmAction": "Annehmen"
+      "acceptInvitationConfirmAction": "Annehmen",
+      "invitationNoLongerAvailable": "Diese Einladung ist nicht mehr verfügbar."
     },
     "visibility": {
       "title": "Sichtbarkeit",

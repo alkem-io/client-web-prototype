@@ -22,6 +22,7 @@ type CommentItemProps = {
    *  button and the add-reaction picker are hidden, and the reaction pills
    *  become non-interactive (still visible). */
   canComment?: boolean;
+  canReact?: boolean;
   /** True when this comment's Reply button has been toggled on. Drives the
    *  Reply button's aria-expanded state — the reply input itself is rendered
    *  by the parent CommentThread (positioned at the END of the reply group
@@ -47,6 +48,7 @@ export function CommentItem({
   onRemoveReaction,
   isReply,
   canComment = true,
+  canReact = canComment,
   isReplyOpen = false,
   onToggleReply,
   replyInputId,
@@ -119,6 +121,7 @@ export function CommentItem({
                 hasText && (
                   <MarkdownContent
                     newTabLinks="external"
+                    imagesAsLinks={true}
                     content={comment.content}
                     className="break-words text-body text-foreground [&_p]:mb-0 [&_p]:leading-normal [&_p]:text-foreground"
                   />
@@ -134,7 +137,7 @@ export function CommentItem({
           {!comment.isDeleted && (
             <CommentReactions
               reactions={comment.reactions}
-              canReact={canComment}
+              canReact={canReact}
               onAdd={handleAddReaction}
               onRemove={emoji => onRemoveReaction(comment.id, emoji)}
             />
@@ -142,7 +145,7 @@ export function CommentItem({
 
           {!comment.isDeleted && (
             <div className="flex items-center gap-1">
-              {canComment && (
+              {canReact && (
                 <EmojiPicker
                   onSelect={handleAddReaction}
                   mode="reaction"

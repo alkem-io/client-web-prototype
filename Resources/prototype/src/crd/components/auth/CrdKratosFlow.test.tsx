@@ -8,7 +8,9 @@ import { CrdKratosFlow } from './CrdKratosFlow';
 import { emptySecondFactorGroup, type KratosFlowDescriptor, type KratosTextInputNode } from './flowDescriptor';
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, { max }: { max?: number } = {}) => (max === undefined ? key : `${key} ${max}`),
+  }),
 }));
 
 const textInput = (
@@ -135,6 +137,35 @@ describe('CrdKratosFlow email validation gate', () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
+});
+
+test('shows and enforces both signup name limits without console errors', async () => {
+  const consoleError = vi.spyOn(console, 'error');
+  try {
+    const user = userEvent.setup();
+    const descriptor = registrationDescriptor();
+    const first = 'A'.repeat(63);
+    const last = 'A'.repeat(62);
+    descriptor.groups.default[1].value = first;
+    descriptor.groups.default[2].value = last;
+    const { container, getByText } = render(<CrdKratosFlow descriptor={descriptor} />);
+
+    for (const [name, initial, limit] of [
+      ['traits.name.first', first, 64],
+      ['traits.name.last', last, 63],
+    ] as const) {
+      const input = getInput(container, name);
+      const hint = `crd-common:common.field-max-length ${limit}`;
+      expect(input).toHaveAttribute('maxlength', String(limit));
+      expect(input).toHaveAccessibleDescription(hint);
+      expect(getByText(hint)).toBeVisible();
+      await user.type(input, 'BC');
+      expect(input).toHaveValue(`${initial}B`);
+    }
+    expect(consoleError).not.toHaveBeenCalled();
+  } finally {
+    consoleError.mockRestore();
+  }
 });
 
 describe('CrdKratosFlow second-factor nodes', () => {

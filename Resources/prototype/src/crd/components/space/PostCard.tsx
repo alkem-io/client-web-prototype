@@ -32,7 +32,7 @@ import {
   MediaGalleryFeedGrid,
   type MediaGalleryFeedThumbnail,
 } from '@/crd/components/mediaGallery/MediaGalleryFeedGrid';
-import { cn } from '@/crd/lib/utils';
+import { cn, fileImageSize } from '@/crd/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/crd/primitives/avatar';
 import { Badge } from '@/crd/primitives/badge';
 import { Button } from '@/crd/primitives/button';
@@ -169,6 +169,12 @@ type PostCardProps = {
    */
   onAddMediaGalleryImages?: () => void;
   /**
+   * Fired when the user clicks a tile of the media-gallery framing preview, with
+   * the clicked image's index ("+N more" passes none). When omitted, the tiles
+   * fall back to `onClick` (i.e. open the callout dialog on its first image).
+   */
+  onOpenMediaGalleryAt?: (index?: number) => void;
+  /**
    * Fallback handler for the footer when no `commentsSlot` is provided — e.g.
    * the standalone preview app or future callers that want a dialog-only flow.
    * When `commentsSlot` is supplied the footer becomes a collapsible and this
@@ -223,6 +229,7 @@ export function PostCard({
   onOpenFraming,
   onOpenMemoSignedCopies,
   onAddMediaGalleryImages,
+  onOpenMediaGalleryAt,
   onCommentsClick,
   settingsSlot,
   onExpandClick,
@@ -457,7 +464,7 @@ export function PostCard({
           >
             {post.framingImageUrl ? (
               <img
-                src={post.framingImageUrl}
+                src={fileImageSize(post.framingImageUrl, 'card')}
                 alt={t('callout.whiteboard')}
                 className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-500"
               />
@@ -533,7 +540,7 @@ export function PostCard({
               <MediaGalleryFeedGrid
                 thumbnails={post.framingMediaGallery.thumbnails}
                 totalCount={post.framingMediaGallery.totalCount}
-                onOpenAt={onClick}
+                onOpenAt={onOpenMediaGalleryAt ?? (() => onClick?.())}
               />
             ) : (
               <div className="rounded-lg overflow-hidden border border-border bg-muted/30 relative aspect-video flex items-center justify-center">

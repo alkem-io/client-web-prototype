@@ -10,7 +10,6 @@ export type LayoutCallout = {
   id: string;
   title: string;
   description: string;
-  flowStateTagsetId: string;
   /** Canonical post URL (callout `profile.url`). Empty when unavailable — "View post" is hidden in that case. */
   profileUrl: string;
 };
@@ -169,7 +168,7 @@ export type ColumnMenuActions = {
    * Only the `descriptionCollapsed` and `showPublishDetails` keys are sent;
    * other settings on the state are left unchanged.
    */
-  onSaveLayout: (columnId: LayoutColumnId, layout: PhaseLayoutInput) => Promise<void>;
+  onSaveLayout: (columnId: LayoutColumnId, layout: PhaseLayoutInput, layoutAtOpen: PhaseLayoutInput) => Promise<void>;
   /**
    * Phase delete (immediate-save). Only present when phase management is enabled
    * (subspaces) AND removing this phase would not violate the flow's min-states

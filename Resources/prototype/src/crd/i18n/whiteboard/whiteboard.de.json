@@ -7,7 +7,12 @@
     "guestNameLabel": "Anzeigename des Gastes",
     "joinButton": "Als Gast beitreten",
     "joiningButton": "Beitritt...",
-    "signInButton": "Bei Alkemio anmelden"
+    "signInButton": "Bei Alkemio anmelden",
+    "error": {
+      "required": "Gib einen Namen ein.",
+      "tooLong": "Der Name darf höchstens 50 Zeichen lang sein.",
+      "invalidCharacters": "Der Name darf nur Buchstaben, Zahlen, Leerzeichen, Bindestriche und Unterstriche enthalten."
+    }
   },
   "error": {
     "notFound": {
@@ -17,6 +22,14 @@
     "serverError": {
       "title": "Etwas ist schiefgelaufen",
       "message": "Wir konnten dieses Whiteboard nicht laden. Bitte versuchen Sie es erneut."
+    },
+    "invalidOffer": {
+      "title": "Link ungültig",
+      "message": "Dieser Whiteboard-Link ist ungültig. Bitten Sie die Person, die ihn geteilt hat, um einen neuen Link."
+    },
+    "sessionEnded": {
+      "title": "Sitzung beendet",
+      "message": "Ihre Sitzung ist beendet. Versuchen Sie es erneut, um dieses Whiteboard zu öffnen."
     },
     "retry": "Erneut versuchen"
   },
@@ -69,12 +82,6 @@
         "generic": "Sie können dieses Whiteboard aus einem der folgenden Gründe nicht bearbeiten:\n\n- Sie waren 2 Stunden oder länger inaktiv\n- Sie sind kein Mitglied des Space\n- Dieser Space erlaubt nur einen Whiteboard-Bearbeiter gleichzeitig\n- Dieser Space erlaubt mehr Bearbeiter, aber das Maximum ist erreicht"
       }
     }
-  },
-  "disconnected": {
-    "reconnect": "Erneut verbinden",
-    "reloadPage": "Seite neu laden",
-    "countdown": "({{seconds}}s)",
-    "close": "Schließen"
   },
   "preview": {
     "editButton": "Vorschau-Einstellungen des Whiteboards bearbeiten",

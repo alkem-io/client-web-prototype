@@ -1,60 +1,164 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { createInstance } from 'i18next';
-import { I18nextProvider } from 'react-i18next';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import commonEn from '@/crd/i18n/common/common.en.json';
-import exploreSpacesEn from '@/crd/i18n/exploreSpaces/exploreSpaces.en.json';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpaceCardData } from './SpaceCard';
-import { SpaceExplorer, type SpaceExplorerProps } from './SpaceExplorer';
+import { SpaceExplorer } from './SpaceExplorer';
 
-const i18n = createInstance();
+const renderCard = vi.hoisted(() => vi.fn());
 
-beforeAll(async () => {
-  await i18n.init({
-    lng: 'en',
-    resources: { en: { 'crd-exploreSpaces': exploreSpacesEn, 'crd-common': commonEn } },
-    interpolation: { escapeValue: false },
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { count?: number }) => (options?.count === undefined ? key : `${key} ${options.count}`),
+  }),
+}));
+vi.mock('./SpaceCard', () => ({
+  SpaceCard: ({
+    space,
+    lazyLoading,
+    onClick,
+  }: {
+    space: SpaceCardData;
+    lazyLoading?: boolean;
+    onClick?: (space: SpaceCardData) => void;
+  }) => {
+    renderCard(space.id, lazyLoading);
+    return (
+      <a href={space.href} onClick={() => onClick?.(space)}>
+        {space.name}
+      </a>
+    );
+  },
+  SpaceCardSkeleton: () => <div>Skeleton</div>,
+}));
+
+let intersect: IntersectionObserverCallback;
+const disconnect = vi.fn();
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: IntersectionObserverCallback) {
+        intersect = callback;
+      }
+      observe() {}
+      disconnect = disconnect;
+    }
+  );
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+const props = () => ({ spaces: [], loading: true, onLoadMore: vi.fn(async () => {}) });
+const enter = () =>
+  act(() => intersect([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+
+describe('FC-X1 root explorer presentation', () => {
+  it('visibly disables unserved controls and removes the Load more button', () => {
+    render(<SpaceExplorer {...props()} loading={false} />);
+    expect(screen.getByPlaceholderText('spaces.searchPlaceholder')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /spaces.filters/ })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /loadMore/ })).not.toBeInTheDocument();
+  });
+
+  it('uses one continuation while visible and stops observing at the end', async () => {
+    let resolve: () => void = () => {};
+    const next = vi.fn(
+      () =>
+        new Promise<void>(done => {
+          resolve = done;
+        })
+    );
+    const input = { ...props(), loading: false, hasMore: true, onLoadMore: next };
+    const view = render(<SpaceExplorer {...input} />);
+    enter();
+    enter();
+    expect(next).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      view.rerender(<SpaceExplorer {...input} hasMore={false} />);
+      resolve();
+    });
+    await waitFor(() => expect(disconnect).toHaveBeenCalled());
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders every card of a 500-item page at once, as legacy, without scrolling', () => {
+    renderCard.mockClear();
+    const spaces = Array.from({ length: 500 }, (_, i) => card(String(i)));
+    render(<SpaceExplorer spaces={spaces} loading={false} hasMore={true} onLoadMore={vi.fn(async () => {})} />);
+    const list = screen.getByRole('list', { name: 'spaces.spacesLabel' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(500);
+    expect(new Set(renderCard.mock.calls.map(([id]) => id)).size).toBe(500);
+    expect(renderCard.mock.calls.every(([, lazy]) => lazy === undefined)).toBe(true);
+  });
+
+  it('with the lazy-loading feature, mounts rows at the fold and asks the cards to load images lazily', () => {
+    renderCard.mockClear();
+    const spaces = Array.from({ length: 500 }, (_, i) => card(String(i)));
+    render(
+      <SpaceExplorer
+        spaces={spaces}
+        loading={false}
+        hasMore={true}
+        onLoadMore={vi.fn(async () => {})}
+        lazyLoading={true}
+      />
+    );
+    const list = screen.getByRole('list', { name: 'spaces.spacesLabel' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    expect(renderCard).toHaveBeenLastCalledWith('0', true);
+  });
+
+  // Without a click handler a card is a plain link: the browser loads a new document and the whole app starts again.
+  it.each([
+    ['the plain grid', false],
+    ['the lazy-loading grid', true],
+  ])('hands the space click handler to the cards of %s', (_grid, lazyLoading) => {
+    const onSpaceClick = vi.fn();
+    const space = card('a');
+    render(
+      <SpaceExplorer
+        spaces={[space]}
+        loading={false}
+        onLoadMore={vi.fn(async () => {})}
+        onSpaceClick={onSpaceClick}
+        lazyLoading={lazyLoading}
+      />
+    );
+    fireEvent.click(screen.getByRole('link', { name: space.name }));
+    expect(onSpaceClick).toHaveBeenCalledWith(space);
   });
 });
 
-const space = (id: string, isPrivate = false): SpaceCardData => ({
+const card = (id: string, isPrivate = false): SpaceCardData => ({
   id,
   name: `Space ${id}`,
+  href: `/${id}`,
   description: '',
   initials: 'S',
-  avatarColor: '#000',
+  avatarColor: 'black',
   isPrivate,
+  isPublicAudience: !isPrivate,
   tags: [],
   leads: [],
-  href: `/${id}`,
 });
 
-const renderExplorer = (overrides: Partial<SpaceExplorerProps> = {}) => {
-  const props: SpaceExplorerProps = {
-    spaces: [space('a'), space('b', true)],
+const renderFiltered = (overrides: Partial<Parameters<typeof SpaceExplorer>[0]> = {}) => {
+  const input = {
+    spaces: [card('a'), card('b', true)],
     loading: false,
-    searchTerms: [],
-    membershipFilter: 'all',
     authenticated: true,
-    typeFilter: 'all',
-    privacyFilter: 'all',
     onSearchTermsChange: vi.fn(),
     onMembershipFilterChange: vi.fn(),
-    onTypeFilterChange: vi.fn(),
-    onPrivacyFilterChange: vi.fn(),
-    onLoadMore: vi.fn().mockResolvedValue(undefined),
+    onLoadMore: vi.fn(async () => {}),
     ...overrides,
   };
-  const view = render(
-    <I18nextProvider i18n={i18n}>
-      <SpaceExplorer {...props} />
-    </I18nextProvider>
-  );
-  return { ...view, props };
+  render(<SpaceExplorer {...input} />);
+  return input;
 };
 
 const openFilters = () => {
-  fireEvent.click(screen.getByRole('button', { name: /filters/i }));
+  fireEvent.click(screen.getByRole('button', { name: /spaces.filters/ }));
   return screen.getByRole('menu');
 };
 
@@ -63,166 +167,131 @@ const options = (menu: HTMLElement) =>
     .getAllByRole('menuitemcheckbox')
     .map(item => item.textContent);
 
-describe('SpaceExplorer filters (spec 039 explore-filters-and-count)', () => {
+// Upstream 16f797efe (#10515 one Public filter and Spaces only by default, #10520 Membership counted with a chip,
+// #10547 the search names its terms instead of a loaded-card count) on the native explorer's own client-side filters.
+describe('explorer filters at the repinned legacy client', () => {
   it('offers Public once, under Privacy', () => {
-    renderExplorer();
-
+    renderFiltered();
     expect(options(openFilters())).toEqual([
-      'All',
-      'My Spaces',
-      'All',
-      'Public only',
-      'Private only',
-      'All types',
-      'Spaces only',
-      'Subspaces only',
+      'spaces.filterAll',
+      'spaces.filterMember',
+      'spaces.filterAll',
+      'spaces.filterPublicOnly',
+      'spaces.filterPrivateOnly',
+      'spaces.filterAllTypes',
+      'spaces.filterSpacesOnly',
+      'spaces.filterSubspacesOnly',
     ]);
   });
 
   it('does not show the Membership section to guests', () => {
-    renderExplorer({ authenticated: false });
-
+    renderFiltered({ authenticated: false });
     const menu = openFilters();
-    expect(within(menu).queryByText('Membership')).not.toBeInTheDocument();
-    expect(options(menu)).toEqual(['All', 'Public only', 'Private only', 'All types', 'Spaces only', 'Subspaces only']);
+    expect(within(menu).queryByText('spaces.filterMembership')).not.toBeInTheDocument();
+    expect(options(menu)).toEqual([
+      'spaces.filterAll',
+      'spaces.filterPublicOnly',
+      'spaces.filterPrivateOnly',
+      'spaces.filterAllTypes',
+      'spaces.filterSpacesOnly',
+      'spaces.filterSubspacesOnly',
+    ]);
   });
 
-  it('shows the Type it is given as active, and reports a new choice instead of filtering itself', () => {
-    const { props } = renderExplorer({ typeFilter: 'spaces' });
-
-    expect(screen.getByRole('button', { name: /spaces only/i })).toBeInTheDocument();
-    const menu = openFilters();
-    expect(within(menu).getByRole('menuitemcheckbox', { name: 'Spaces only' })).toBeChecked();
-
-    fireEvent.click(within(menu).getByRole('menuitemcheckbox', { name: 'Subspaces only' }));
-    expect(props.onTypeFilterChange).toHaveBeenCalledWith('subspaces');
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  it('shows Spaces only while browsing and every type while searching', () => {
+    renderFiltered();
+    expect(screen.getByRole('button', { name: /spaces.filterSpacesOnly/ })).toBeInTheDocument();
+    cleanup();
+    renderFiltered({ searchTerms: ['energie'] });
+    expect(screen.queryByRole('button', { name: /spaces.filterSpacesOnly/ })).not.toBeInTheDocument();
   });
 
-  it('counts My Spaces like any other filter and shows a chip for it (#9493)', () => {
-    const { props } = renderExplorer({ membershipFilter: 'member', typeFilter: 'spaces' });
-
-    expect(screen.getByRole('button', { name: /filters/i })).toHaveTextContent('2');
-    fireEvent.click(screen.getByRole('button', { name: /my spaces/i }));
-    expect(props.onMembershipFilterChange).toHaveBeenCalledWith('all');
+  it('counts My Spaces like any other filter and removes it from its chip', () => {
+    const input = renderFiltered({ membershipFilter: 'member' });
+    expect(screen.getByRole('button', { name: /spaces.filters/ })).toHaveTextContent('2');
+    fireEvent.click(screen.getByRole('button', { name: /spaces.filterMember/ }));
+    expect(input.onMembershipFilterChange).toHaveBeenCalledWith('all');
   });
 
   it('clears every filter to All', () => {
-    const { props } = renderExplorer({ typeFilter: 'spaces', privacyFilter: 'private' });
+    const input = renderFiltered({ membershipFilter: 'member' });
+    fireEvent.click(within(openFilters()).getByRole('button', { name: /spaces.clearFilters/ }));
+    expect(input.onMembershipFilterChange).toHaveBeenCalledWith('all');
+    expect(screen.queryByRole('button', { name: /spaces.filterSpacesOnly/ })).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(within(openFilters()).getByRole('button', { name: /clear all filters/i }));
+  it('names the search terms only while searching, with no count of the loaded cards', () => {
+    renderFiltered();
+    expect(screen.queryByText('spaces.matchingTerms')).not.toBeInTheDocument();
+    expect(screen.queryByText('spaces.showing')).not.toBeInTheDocument();
+    cleanup();
+    renderFiltered({ searchTerms: ['energie'] });
+    expect(screen.getByText('spaces.matchingTerms')).toBeInTheDocument();
+  });
 
-    expect(props.onTypeFilterChange).toHaveBeenCalledWith('all');
-    expect(props.onPrivacyFilterChange).toHaveBeenCalledWith('all');
-    expect(props.onMembershipFilterChange).toHaveBeenCalledWith('all');
+  it('shows the empty state only once nothing more can be loaded', () => {
+    renderFiltered({ spaces: [], hasMore: true });
+    expect(screen.queryByText('spaces.emptyTitle')).not.toBeInTheDocument();
+    cleanup();
+    renderFiltered({ spaces: [], hasMore: false });
+    expect(screen.getByText('spaces.emptyTitle')).toBeInTheDocument();
   });
 });
 
-describe('SpaceExplorer results line (spec 039 explore-filters-and-count)', () => {
-  it('shows no count and no results line without a search term', () => {
-    renderExplorer();
-
-    expect(screen.queryByText(/showing/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/spaces matching/i)).not.toBeInTheDocument();
-  });
-
-  it('shows no count when only filters are applied', () => {
-    renderExplorer({ spaces: [space('a')], privacyFilter: 'public' });
-
-    // The Filters button's badge counts active filters; no element states how many spaces are listed.
-    expect(screen.queryByText(/showing/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/spaces matching/i)).not.toBeInTheDocument();
+// Upstream SpaceExplorer.test.tsx "results line" (#10547), with Type and Privacy filtered here.
+describe('explorer search results line', () => {
+  it('shows no results line without a search term, even with a total', () => {
+    renderFiltered({ searchTotal: 42 });
+    expect(screen.queryByText(/spaces.matchingTerms/)).not.toBeInTheDocument();
   });
 
   it('names the search terms, without a number when the total is unknown', () => {
-    renderExplorer({ searchTerms: ['energie', 'water'] });
-
-    expect(screen.getByText('Spaces matching “energie, water”')).toBeInTheDocument();
+    renderFiltered({ searchTerms: ['energie'] });
+    expect(screen.getByText('spaces.matchingTerms')).toBeInTheDocument();
   });
 
   it("counts the search's total, not the loaded cards", () => {
-    renderExplorer({ searchTerms: ['energie'], searchTotal: 42 });
-
-    expect(screen.getByText('42 spaces matching “energie”')).toBeInTheDocument();
+    renderFiltered({ searchTerms: ['energie'], searchTotal: 42 });
+    expect(screen.getByText('spaces.matchingTermsCount 42')).toBeInTheDocument();
   });
 
   it('counts a search with no results', () => {
-    renderExplorer({ spaces: [], searchTerms: ['energie'], searchTotal: 0 });
-
-    expect(screen.getByText('0 spaces matching “energie”')).toBeInTheDocument();
+    renderFiltered({ spaces: [], searchTerms: ['energie'], searchTotal: 0 });
+    expect(screen.getByText('spaces.matchingTermsCount 0')).toBeInTheDocument();
   });
 
-  it('counts a single result in the singular', () => {
-    renderExplorer({ spaces: [space('a')], searchTerms: ['energie'], searchTotal: 1 });
-
-    expect(screen.getByText('1 space matching “energie”')).toBeInTheDocument();
-  });
-});
-
-describe('SpaceExplorer grid columns (spec 039 explore-filters-and-count FR-EX-7)', () => {
-  it('reports how many cards its grid fits per row', () => {
-    // jsdom has no layout or ResizeObserver: observe() reports at once, and the computed track list is stubbed.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(private readonly callback: () => void) {}
-        observe() {
-          this.callback();
-        }
-        disconnect() {}
-      }
-    );
-    const computed = vi
-      .spyOn(window, 'getComputedStyle')
-      .mockReturnValue({ gridTemplateColumns: '280px 280px 280px 280px 280px' } as CSSStyleDeclaration);
-    const onColumnsChange = vi.fn();
-
-    renderExplorer({ onColumnsChange });
-
-    expect(onColumnsChange).toHaveBeenCalledWith(5);
-    computed.mockRestore();
-    vi.unstubAllGlobals();
-  });
-});
-
-describe('SpaceExplorer Load more (spec 039 explore-filters-and-count FR-EX-7)', () => {
-  it('keeps Load more instead of "No spaces found" while more may exist but nothing matched yet', () => {
-    renderExplorer({ spaces: [], hasMore: true, privacyFilter: 'private' });
-
-    expect(screen.getByRole('button', { name: /load more/i })).toBeInTheDocument();
-    expect(screen.queryByText('No spaces found')).not.toBeInTheDocument();
+  it('counts a Spaces only search with the total the server counted for that Type (#10547)', () => {
+    const input = renderFiltered({
+      searchTerms: ['energie'],
+      searchTotal: 7,
+      searchTotalType: 'spaces',
+      onTypeFilterChange: vi.fn(),
+    });
+    expect(screen.queryByText(/spaces.matchingTermsCount/)).not.toBeInTheDocument();
+    fireEvent.click(within(openFilters()).getByRole('menuitemcheckbox', { name: 'spaces.filterSpacesOnly' }));
+    expect(input.onTypeFilterChange).toHaveBeenLastCalledWith('spaces');
+    expect(screen.getByText('spaces.matchingTermsCount 7')).toBeInTheDocument();
   });
 
-  it('shows "No spaces found" once nothing more can be loaded', () => {
-    renderExplorer({ spaces: [], hasMore: false, privacyFilter: 'private' });
-
-    expect(screen.getByText('No spaces found')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /load more/i })).not.toBeInTheDocument();
+  it('reports the default Type it shows, every type while searching', () => {
+    const input = renderFiltered({ searchTerms: ['energie'], onTypeFilterChange: vi.fn() });
+    expect(input.onTypeFilterChange).toHaveBeenLastCalledWith('all');
   });
 
-  it('stays, busy, while its own batch is loading', async () => {
-    let finish: () => void = () => {};
-    const onLoadMore = vi.fn(() => new Promise<void>(resolve => (finish = resolve)));
-    const { rerender, props } = renderExplorer({ hasMore: true, onLoadMore });
+  it('includes an inherit-mode child under a closed root when Public is selected', () => {
+    renderFiltered({
+      spaces: [card('root', true), { ...card('child', true), depth: 1, isPublicAudience: true }],
+      searchTerms: ['space'],
+    });
+    fireEvent.click(within(openFilters()).getByRole('menuitemcheckbox', { name: 'spaces.filterPublicOnly' }));
+    expect(screen.getByText('Space child')).toBeVisible();
+    expect(screen.queryByText('Space root')).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /load more/i }));
-    // The hook reports loading while it fetches pages for the batch.
-    rerender(
-      <I18nextProvider i18n={i18n}>
-        <SpaceExplorer {...props} loading={true} />
-      </I18nextProvider>
-    );
-
-    const button = screen.getByRole('button', { name: /load more/i });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute('aria-busy', 'true');
-
-    await act(async () => finish());
-    rerender(
-      <I18nextProvider i18n={i18n}>
-        <SpaceExplorer {...props} />
-      </I18nextProvider>
-    );
-    expect(screen.getByRole('button', { name: /load more/i })).not.toBeDisabled();
+  it('drops the number while a Privacy filter applied here hides part of the total', () => {
+    renderFiltered({ searchTerms: ['energie'], searchTotal: 42 });
+    fireEvent.click(within(openFilters()).getByRole('menuitemcheckbox', { name: 'spaces.filterPublicOnly' }));
+    expect(screen.getByText('spaces.matchingTerms')).toBeInTheDocument();
+    expect(screen.queryByText(/spaces.matchingTermsCount/)).not.toBeInTheDocument();
   });
 });

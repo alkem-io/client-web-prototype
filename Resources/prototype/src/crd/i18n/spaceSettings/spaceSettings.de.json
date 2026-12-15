@@ -183,6 +183,7 @@
     "replaceFlow": {
       "button": "Innovationsfluss ersetzen",
       "loading": "Neuer Fluss wird geladen…",
+      "error": "Das Ersetzen des Innovationsflusses ist fehlgeschlagen. Der Fluss ist unverändert — bitte versuchen Sie es erneut.",
       "applyDialog": {
         "title": "Neue Vorlage anwenden",
         "description": "Sie sind dabei, eine neue Vorlage anzuwenden. Diese Aktion löscht Ihren aktuellen Innovationsfluss dauerhaft. Die vorhandenen Beiträge, die mit verschiedenen Phasen verknüpft sind, bleiben jedoch erhalten und werden unter der ersten Phase der neuen Einrichtung gruppiert.<br/><br/>Bitte wählen Sie eine der folgenden Optionen:",
@@ -680,6 +681,7 @@
       "cancel": "Abbrechen"
     },
     "empty": "Noch keine Updates.",
+    "unavailable": "Updates sind derzeit nicht verfügbar.",
     "unknownAuthor": "Unbekannter Autor",
     "message": {
       "actions": "Update-Aktionen",
@@ -779,6 +781,8 @@
       "title": "Sichtbarkeit",
       "public": "Öffentlich",
       "publicDescription": "Dieser Space und seine Inhalte sind für alle auf der Plattform sichtbar. Benutzer können nur beitragen, wenn sie Mitglied sind.",
+      "registered": "Angemeldete Benutzer",
+      "registeredDescription": "Dieser Space und seine Inhalte sind für alle sichtbar, die auf der Plattform angemeldet sind; nicht angemeldete Besucher können die Inhalte nicht sehen. Benutzer können nur beitragen, wenn sie Mitglied sind.",
       "publicDescription_subspace": "Dieser Subspace und seine Inhalte sind für alle auf der Plattform sichtbar. Benutzer können nur beitragen, wenn sie Mitglied sind.",
       "private": "Privat",
       "privateDescription": "Dieser Space ist für alle auf der Plattform sichtbar, aber die Inhalte sind nur für Mitglieder sichtbar.",

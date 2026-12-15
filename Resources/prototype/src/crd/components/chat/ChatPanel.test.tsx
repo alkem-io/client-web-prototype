@@ -204,16 +204,14 @@ describe('ChatPanel', () => {
   });
 
   describe('thread header at the collapsed width', () => {
-    test('expand and sound move into the settings menu, and the expand item expands the panel', async () => {
+    test('expand moves into the settings menu, which never lists the sound, and the item expands the panel', async () => {
       const user = userEvent.setup({ pointerEventsCheck: 0 });
-      const onToggleSound = vi.fn();
-      renderPanel({ onBack: vi.fn(), onToggleSound, settingsMenu });
+      renderPanel({ onBack: vi.fn(), settingsMenu });
       expect(headerControlNames()).toEqual(['Back to conversations', 'Notification settings', 'Close chat']);
 
       await user.click(screen.getByRole('button', { name: 'Notification settings' }));
       expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
         'Expand chat',
-        'Mute chat sound',
         'Set status',
         'Notification settings',
       ]);
@@ -223,31 +221,19 @@ describe('ChatPanel', () => {
       expect(headerControlNames()).toEqual([
         'Back to conversations',
         'Collapse chat',
-        'Mute chat sound',
         'Notification settings',
         'Close chat',
       ]);
     });
 
-    test('the sound item is named after what a press does and calls the handler', async () => {
-      const user = userEvent.setup({ pointerEventsCheck: 0 });
-      const onToggleSound = vi.fn();
-      renderPanel({ onBack: vi.fn(), onToggleSound, soundMuted: true, settingsMenu });
-
-      await user.click(screen.getByRole('button', { name: 'Notification settings' }));
-      await user.click(screen.getByRole('menuitem', { name: 'Unmute chat sound' }));
-      expect(onToggleSound).toHaveBeenCalledOnce();
-    });
-
-    test('on a small screen the menu gets the sound item but no expand item', async () => {
+    test('on a small screen the menu gets no expand item', async () => {
       screenSize.isSmallScreen = true;
-      renderPanel({ onBack: vi.fn(), onToggleSound: vi.fn(), settingsMenu });
+      renderPanel({ onBack: vi.fn(), settingsMenu });
 
       await userEvent
         .setup({ pointerEventsCheck: 0 })
         .click(screen.getByRole('button', { name: 'Notification settings' }));
       expect(screen.getAllByRole('menuitem').map(item => item.textContent)).toEqual([
-        'Mute chat sound',
         'Set status',
         'Notification settings',
       ]);
@@ -490,6 +476,24 @@ describe('ChatPanel', () => {
         viewport.dispatchEvent(new Event('resize'));
       });
       expect(panel).toHaveStyle({ top: '24px', height: '460px', bottom: 'auto' });
+    });
+
+    test('on a small screen an opaque sheet behind the panel hides the page under and around the keyboard', () => {
+      screenSize.isSmallScreen = true;
+      stubVisualViewport(24, 460);
+      renderPanel();
+
+      const underlay = document.querySelector('[data-slot="chat-underlay"]');
+      expect(underlay).toHaveAttribute('aria-hidden', 'true');
+      expect(underlay).toHaveClass('fixed', 'inset-x-0', '-top-[100vh]', '-bottom-[100vh]', 'bg-card');
+      expect(underlay?.compareDocumentPosition(screen.getByRole('dialog'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+
+    test('the floating and expanded desktop panels have no such sheet', async () => {
+      renderPanel();
+      expect(document.querySelector('[data-slot="chat-underlay"]')).not.toBeInTheDocument();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Expand chat' }));
+      expect(document.querySelector('[data-slot="chat-underlay"]')).not.toBeInTheDocument();
     });
 
     test('the floating desktop card is left where its classes put it', () => {

@@ -20,10 +20,10 @@ export type InnovationPackCardData = {
   bannerUrl?: string;
   /** pickColorFromId(pack.id) — deterministic accent for banner/avatar fallback. */
   color: string;
-  /** sum of templatesSet.*Count — shown as a "{N} templates" badge. */
-  templateCount: number;
+  /** The readable template count, when disclosed by the server. */
+  templateCount?: number;
   /** profile.url — the card links here. */
-  url: string;
+  url?: string;
   providerName?: string;
   providerAvatarUrl?: string;
   providerUrl?: string;
@@ -65,6 +65,8 @@ export type InnovationPackFormProps = {
   onChange: (next: InnovationPackFormValues) => void;
   onSubmit: () => void;
   submitting: boolean;
+  /** True while a reference file is uploading — Save is disabled and a form submit does nothing. */
+  uploading?: boolean;
   /** Whether the form differs from the last-saved server state. The Save button stays disabled while `false`. */
   isDirty: boolean;
   /** The provider organisation's display name — rendered read-only (no picker; mirrors the legacy `InnovationPackForm`). */

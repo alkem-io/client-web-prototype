@@ -131,7 +131,8 @@
         "phone": {
           "label": "Phone",
           "hint": "Optional. We'll never share this.",
-          "invalidFormat": "Phone number not in supported format"
+          "invalidFormat": "Phone number not in supported format",
+          "unavailable": "Your phone number isn't available yet."
         }
       },
       "aboutYou": {
@@ -218,6 +219,10 @@
         "member": "Member"
       },
       "leave": {
+        "stepDown": "Step down",
+        "stepDownAria": "Step down from a role in {{name}}",
+        "roleDescription": "Step down from {{role}} in {{spaceName}}?",
+        "roleSuccess": "Role removed.",
         "button": "Leave",
         "buttonAria": "Leave {{name}}",
         "dialogTitle": "Leave this membership?",
@@ -391,7 +396,7 @@
       "deleteAccount": {
         "title": "Delete account",
         "description": "Permanently delete your Alkemio account.",
-        "cardBody": "Deleting your account is immediate and permanent. Your profile, settings, uploaded files, and sign-in credentials are removed, and this cannot be undone.",
+        "cardBody": "Your sign-in credentials and personal data will be permanently removed. Your account ID will remain in historical records.",
         "trigger": "Delete account",
         "preflightError": "Couldn't check whether your account can be deleted - try again.",
         "reauthFailed": "We couldn't refresh your session. Sign out and sign back in, then try again.",
@@ -460,6 +465,7 @@
           "shownOnce": "Save these codes somewhere safe now. They will not be shown again.",
           "title": "Recovery codes"
         },
+        "recoveryCodesRemovedToo": "Your recovery codes will be removed too, because they cannot be your only second step.",
         "remove": "Remove",
         "secondWay": {
           "added": "Your second way to pass the second step is set up. Sign in again so it counts.",
@@ -691,6 +697,9 @@
       }
     }
   },
+  "membershipInvitation": {
+    "spacesToJoin": "Accepting joins:"
+  },
   "org": {
     "profile": {
       "identity": {
@@ -893,7 +902,6 @@
       "role": "Role",
       "roleMember": "Member",
       "roleMemberLead": "Member + Lead",
-      "spacesToJoin": "Accepting joins: {{spaces}}",
       "accept": "Accept",
       "decline": "Decline",
       "acceptConfirmTitle": "Accept this invitation?",
@@ -1081,7 +1089,8 @@
       "declineLabel": "Decline",
       "acceptInvitationConfirmTitle": "Accept invitation?",
       "acceptInvitationConfirmBody": "Accept the invitation to join {{name}}?",
-      "acceptInvitationConfirmAction": "Accept"
+      "acceptInvitationConfirmAction": "Accept",
+      "invitationNoLongerAvailable": "This invitation is no longer available."
     },
     "visibility": {
       "title": "Visibility",

@@ -183,6 +183,7 @@
     "replaceFlow": {
       "button": "Innovation Flow vervangen",
       "loading": "Nieuwe flow laden…",
+      "error": "Het vervangen van de innovation flow is mislukt. De flow is ongewijzigd — probeer het opnieuw.",
       "applyDialog": {
         "title": "Nieuwe template toepassen",
         "description": "Je staat op het punt een nieuwe template toe te passen. Deze actie verwijdert je huidige innovation flow permanent. De bestaande Posts die aan verschillende fasen zijn gekoppeld, blijven echter behouden en worden gegroepeerd onder de eerste fase van de nieuwe opzet.<br/><br/>Kies een van de volgende opties:",
@@ -680,6 +681,7 @@
       "cancel": "Annuleren"
     },
     "empty": "Nog geen updates.",
+    "unavailable": "Updates zijn momenteel niet beschikbaar.",
     "unknownAuthor": "Onbekende auteur",
     "message": {
       "actions": "Updateacties",
@@ -779,6 +781,8 @@
       "title": "Zichtbaarheid",
       "public": "Openbaar",
       "publicDescription": "Deze Space en de inhoud ervan zijn zichtbaar voor iedereen op het platform. Gebruikers kunnen alleen bijdragen als ze lid zijn.",
+      "registered": "Ingelogde gebruikers",
+      "registeredDescription": "Deze Space en de inhoud ervan zijn zichtbaar voor iedereen die is ingelogd op het platform; bezoekers die niet zijn ingelogd, kunnen de inhoud niet zien. Gebruikers kunnen alleen bijdragen als ze lid zijn.",
       "publicDescription_subspace": "Deze Subspace en de inhoud ervan zijn zichtbaar voor iedereen op het platform. Gebruikers kunnen alleen bijdragen als ze lid zijn.",
       "private": "Privé",
       "privateDescription": "Deze Space is zichtbaar voor iedereen op het platform, maar de inhoud is alleen zichtbaar voor leden.",

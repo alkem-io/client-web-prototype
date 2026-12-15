@@ -8,12 +8,16 @@
       "MESSAGING_NOT_ENABLED": "Este usuario ha desactivado la mensajería directa. No puede enviarle un mensaje en este momento.",
       "NOT_SUPPORTED": "No soportado: {{message}}",
       "OPERATION_NOT_ALLOWED": "{{message}}",
+      "ORGANIZATION_ADMIN_LIMIT_REACHED": "Una organización puede tener como máximo 6 administradores",
+      "ORGANIZATION_OWNER_LIMIT_REACHED": "Una organización puede tener como máximo 3 propietarios",
+      "ORGANIZATION_OWNER_REQUIRED": "Una organización debe mantener al menos un propietario",
       "UNSPECIFIED": "Se produjo un error inesperado. Inténtelo de nuevo.",
       "generic": "Se ha producido un error",
       "generic-with-code": "Se ha producido un error con el código {{code}}",
       "network": {
         "session_store_unavailable": "El servicio no está disponible temporalmente. Inténtelo de nuevo en un momento.",
-        "generic": "Se produjo un problema de conexión. Compruebe su conexión e inténtelo de nuevo."
+        "generic": "Se produjo un problema de conexión. Compruebe su conexión e inténtelo de nuevo.",
+        "retry": "Reintentar"
       },
       "support": {
         "emailBody": "Hello,\n\nI encountered an error while using Alkemio.\n\nError Code: {{code}}\n\nPlease help me resolve this issue.\n\nThank you.",
@@ -65,6 +69,7 @@
           "messageSendLimitReached": "Puedes enviar hasta 20 mensajes por hora. Podrás enviar más mensajes más tarde.",
           "noAgentForUser": "No agent for user.",
           "notEnabled": "Feature not enabled.",
+          "notAvailableYet": "Esta acción aún no está disponible.",
           "operationNotAllowed": "Operation not allowed.",
           "roleLimitsViolated": "Role limits exceeded.",
           "roleSetAlreadyMember": "You're already a member of this space.",
@@ -99,6 +104,7 @@
         "validation": {
           "badUserInput": "{{message}}",
           "entityNotInitialized": "Entity not initialized.",
+          "fileTooLarge": "El archivo es demasiado grande.",
           "formatNotSupported": "Format not supported.",
           "forumDiscussionCategory": "Invalid discussion category.",
           "groupNotInitialized": "Group not initialized.",
@@ -106,9 +112,11 @@
           "invalidStateTransition": "Invalid state transition.",
           "invalidTemplateType": "Invalid template type.",
           "invalidUuid": "Invalid identifier format.",
+          "mimeNotAllowed": "Este tipo de archivo no está permitido aquí.",
           "notSupported": "Operation not supported.",
           "paginationOutOfBound": "Pagination input out of bounds.",
           "paginationParamNotFound": "Pagination parameter not found.",
+          "quotaExceeded": "No queda suficiente espacio de almacenamiento para este archivo.",
           "relationNotLoaded": "Relation not loaded."
         }
       }
@@ -217,11 +225,6 @@
         "editsNotSaved": "Tus cambios recientes no se pudieron guardar y se han perdido. La colaboración se ha detenido.",
         "serverShutdown": "El servidor de colaboración se está reiniciando: reconectando…",
         "updateRejected": "No se pudo guardar tu último cambio. Inténtalo de nuevo."
-      },
-      "export": {
-        "title": "Guardar en Alkemio",
-        "description": "Guarda la escena en Alkemio y compártela con otros.",
-        "save": "Guardar en Alkemio"
       }
     },
     "memo": {
@@ -696,9 +699,11 @@
       },
       "detailedDescription": {
         "parentLink": " en <parentlink><parenticon /> {{spaceDisplayName}}</parentlink>"
-      }
+      },
+      "formerMember": "Antiguo miembro"
     },
     "application-button": {
+      "joinPreviewUnavailable": "No se pudieron cargar los espacios a los que te unirías. Inténtalo de nuevo.",
       "acceptInvitation": {
         "full": "Estás invitado/a a convertirte en $t(common.member) de este $t(common.space), haz clic aquí para aceptar",
         "short": "Aceptar invitación"
@@ -736,6 +741,7 @@
       "goToSpace": "Ir al $t(common.space)",
       "goToSubspace": "Ir al $t(common.subspace)",
       "join": "Unirse",
+      "joinSpacesPreview": "Te unirás a estos espacios.",
       "joinSpaceFirst": {
         "full": "Para convertirte en $t(common.member) de este $t(common.subspace), primero conviértete en $t(common.member) del $t(common.space) padre",
         "short": "Primero únete al $t(common.space) padre"
@@ -768,6 +774,60 @@
         "space": "Notificaciones de espacio"
       },
       "type": {
+        "NATIVE_COMMENT_REPLY": {
+          "subject": "{{triggeredByName}} respondió a tu comentario."
+        },
+        "NATIVE_DIRECT_MESSAGE": {
+          "subject": "{{triggeredByName}} te envió un mensaje directo"
+        },
+        "NATIVE_GROUP_MESSAGE": {
+          "subject": "{{triggeredByName}} envió un mensaje en el chat grupal"
+        },
+        "NATIVE_FORUM_DISCUSSION": {
+          "subject": "{{triggeredByName}} inició el debate «{{discussionName}}» en el foro."
+        },
+        "NATIVE_MENTION": {
+          "subject": "{{triggeredByName}} te mencionó."
+        },
+        "NATIVE_ORGANIZATION_MENTION": {
+          "subject": "{{triggeredByName}} mencionó a tu organización."
+        },
+        "NATIVE_REACTION": {
+          "subject": "{{triggeredByName}} reaccionó a tu publicación."
+        },
+        "NATIVE_SPACE_CREATED": {
+          "subject": "{{triggeredByName}} creó el espacio «{{spaceName}}»."
+        },
+        "NATIVE_GLOBAL_ROLE_CHANGED": {
+          "subject": "{{triggeredByName}} cambió un rol de {{userName}}."
+        },
+        "NATIVE_ASSOCIATE_INVITATION_RESPONSE": {
+          "subject": "{{triggeredByName}} respondió a la invitación para asociarse con {{organizationName}}."
+        },
+        "NATIVE_SPACE_INVITATION_RESPONSE": {
+          "subject": "{{userName}} respondió a la invitación para unirse a {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_COMMENT": {
+          "subject": "{{triggeredByName}} comentó un evento del calendario de {{spaceName}}."
+        },
+        "NATIVE_ORGANIZATION_SPACE_INVITATION": {
+          "subject": "Hay novedades sobre la invitación a {{organizationName}} para unirse a {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_EVENT": {
+          "subject": "{{triggeredByName}} añadió un evento al calendario de {{spaceName}}."
+        },
+        "NATIVE_TEMPLATE_DEFAULTS_CLEARED": {
+          "subject": "Se borró la configuración de las plantillas predeterminadas."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECIDED": {
+          "subject": "Se ha tomado una decisión sobre tu solicitud para asociarte con {{organizationName}}."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_ACCEPTED": {
+          "subject": "Tu solicitud para asociarte con {{organizationName}} fue aceptada."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECLINED": {
+          "subject": "Tu solicitud para asociarte con {{organizationName}} fue rechazada."
+        },
         "ORGANIZATION_ADMIN_MENTIONED": {
           "description": "{{message}}",
           "subject": "{{triggeredByName}} mencionó tu $t(common.organization) en {{spaceName}}"
@@ -1051,15 +1111,18 @@
         "table": {}
       },
       "validation": {
-        "maxLength": "This text exceeds the length limits for this field."
+        "maxLength": "Este texto supera la longitud máxima permitida para este campo."
       }
     }
   },
   "delete": "Eliminar",
   "downNoticeBanner": {
-    "a11yLabel": "Aviso de mantenimiento programado",
+    "a11yLabel": "Aviso sobre el estado de la plataforma",
     "dismiss": "Cerrar aviso",
-    "message": "Mantenimiento programado el viernes 31 de julio a las 21:00 CEST. La plataforma podría no estar disponible durante un breve periodo."
+    "incident": "Incidencia en curso: {{name}}",
+    "maintenanceInProgress": "Mantenimiento en curso: {{name}}",
+    "maintenanceScheduled": "Mantenimiento programado el {{date}}: {{name}}",
+    "viewStatus": "Ver estado"
   },
   "edit": "Editar",
   "error": "Error",
@@ -1076,13 +1139,10 @@
       "alphaNumeric": "{{field}} solo puede contener caracteres latinos en minúsculas, números y guiones",
       "field": "Campo",
       "fieldNotPresent": "{{fieldName}} no está presente",
-      "invalidEmail": "Dirección de correo electrónico no válida",
-      "invalidUrl": "URL no válida",
       "maxLength": "Se superó el límite de {{max}} caracteres",
       "minLength": "{{field}} debe tener al menos {{min}} caracteres",
       "nonBlank": "{{field}} no debe consistir solo en espacios",
-      "required": "¡Este campo es obligatorio!",
-      "reservedTopLevelRoute": "Esta URL está reservada para la plataforma. Por favor, elige otra."
+      "required": "¡Este campo es obligatorio!"
     }
   },
   "fullscreen": "Pantalla completa",
@@ -1131,6 +1191,7 @@
       "claim-missing": "You haven't verified your Cleverbase identity. Please verify your identity and try again or try another sign up method.",
       "invalid-credentials": "La dirección de correo electrónico o la contraseña que ingresaste no es válida. Por favor, comprueba tus credenciales e inténtalo de nuevo. ¿Estás intentando registrarte en su lugar? Puedes hacerlo haciendo clic en el enlace de arriba.",
       "login-flow-account-exists": "Este correo ya está asociado a una $t(common.account). Si te registraste previamente a través de LinkedIn, GitHub o Microsoft, usa ese método de inicio de sesión. De lo contrario, restablece tu contraseña",
+      "min-length": "Introduce al menos {{min_length}} caracteres.",
       "oidc-account-linking-conflict": "Intentaste continuar con {{provider}}, pero ya existe una cuenta con ese correo. Inicia sesión en esa cuenta a continuación para confirmar que eres tú - {{provider}} quedará conectado a ella y a partir de ahora podrás usar cualquiera de los dos métodos.",
       "pick-password": "Elige una contraseña para tu $t(common.account)",
       "property-missing": "{{field}} is required.",
@@ -1149,7 +1210,6 @@
     "en": "Inglés",
     "es": "Español",
     "fr": "Francés",
-    "inContextTool": "Traducción en contexto",
     "nl": "Neerlandés",
     "pt": "Portugués (Brasil)",
     "ua": "Ucraniano"
@@ -1363,6 +1423,9 @@
             "committed": "Committed",
             "driftDetected": "Drift detected",
             "driftResolutionFailed": "Drift resolution failed",
+            "requested": "Solicitado",
+            "pending": "Pendiente",
+            "failed": "Fallido",
             "driftResolved": "Drift resolved",
             "globalAdminNotificationFailed": "Committed — admin notification not sent",
             "newAddressNotificationFailed": "Committed — new-address notification not sent",
@@ -1374,7 +1437,8 @@
             "spaceAdminNotificationFailed": "Committed — space admin notification not sent",
             "unknown": "Unknown outcome"
           },
-          "success": "Login email changed to {{email}}. The user has been notified by email."
+          "success": "Login email changed to {{email}}. The user has been notified by email.",
+          "pending": "El cambio está pendiente hasta que el proveedor de identidad lo confirme."
         },
         "notifications": {
           "user-removed": "Usuario eliminado correctamente."
@@ -1421,7 +1485,12 @@
       "fullName": "$t(common.templateLibrary)"
     },
     "logout": {
-      "loading": "Cerrando sesión..."
+      "loading": "Cerrando sesión...",
+      "unavailable": "No se pudo completar el cierre de sesión. Inténtalo de nuevo.",
+      "unknown": "No se pudo confirmar el cierre de sesión. La sesión del proveedor de identidad puede seguir activa.",
+      "cleanupUnavailable": "Has cerrado la sesión, pero no se pudieron borrar los datos locales. Inténtalo de nuevo.",
+      "pushCleanupUnavailable": "Has cerrado la sesión, pero la limpieza de notificaciones en este dispositivo está incompleta.",
+      "continue": "Continuar"
     },
     "recovery": {
       "cooldown": {
@@ -1635,6 +1704,19 @@
     "learnMore": "Más información",
     "contactSupport": "Contactar con soporte",
     "mentionUnavailable": "No disponible temporalmente"
+  },
+  "fileSelection": {
+    "uploading": "Subiendo…",
+    "notAdded_one": "No se añadió {{count}} archivo",
+    "notAdded_other": "No se añadieron {{count}} archivos",
+    "reason": {
+      "limit": "se seleccionaron más de 25 archivos",
+      "type": "este tipo de archivo no se admite",
+      "size": "supera los {{maxMb}} MB",
+      "failed": "la subida falló"
+    },
+    "dismiss": "Descartar",
+    "saveBlocked": "Espera a que terminen de subirse los archivos"
   },
   "appDownload": {
     "failed": "No se pudo descargar el archivo."

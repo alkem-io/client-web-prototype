@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 
@@ -32,6 +32,34 @@ function card(id: string, name: string, extra: Partial<SpaceCardData> = {}): Spa
 }
 
 describe('SpaceSubspacesList — variant', () => {
+  test('continues at the end of the visible children without a Load more button', () => {
+    mockUseElementWidth.mockReturnValue([undefined, vi.fn()]);
+    let intersect: IntersectionObserverCallback | undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          intersect = callback;
+        }
+        observe() {}
+        disconnect = disconnect;
+      }
+    );
+    try {
+      const onLoadMore = vi.fn();
+      const props = { subspaces: [card('a', 'Alpha')], initialVisibleCount: 1, onLoadMore, hasMore: true };
+      const view = render(<SpaceSubspacesList {...props} />);
+      expect(screen.queryByText(/subspaces.showMore/)).toBeNull();
+      act(() => intersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver));
+      expect(onLoadMore).toHaveBeenCalledOnce();
+      view.rerender(<SpaceSubspacesList {...props} hasMore={false} />);
+      expect(disconnect).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('default (no variant) is unchanged: 3-up grid, 6 visible of 8, SpaceCards', () => {
     mockUseElementWidth.mockReturnValue([undefined, vi.fn()]);
     const cards = Array.from({ length: 8 }, (_, i) => card(`s${i}`, `Space ${i}`));
@@ -113,5 +141,35 @@ describe('SpaceSubspacesList — variant', () => {
     await user.type(screen.getByRole('searchbox'), 'Space');
     // Back to initial-count behaviour: "show more" reappears (search still matches all 8).
     expect(screen.getByText('subspaces.showMore:{"count":5}')).toBeInTheDocument();
+  });
+});
+
+describe('SpaceSubspacesList — empty state', () => {
+  test('a list with no subspaces and no filter says there are none yet, not that a search matched nothing', () => {
+    mockUseElementWidth.mockReturnValue([undefined, vi.fn()]);
+    render(<SpaceSubspacesList subspaces={[]} />);
+
+    expect(screen.getByRole('heading', { name: 'subspaces.empty.noneTitle' })).toBeInTheDocument();
+    const description = screen.getByText('subspaces.empty.noneDescription');
+    // Wrapped lines stay centred under the centred heading on a narrow screen.
+    expect(description.closest('.text-center')).not.toBeNull();
+    expect(screen.queryByText('subspaces.empty.title')).not.toBeInTheDocument();
+    expect(screen.queryByText('subspaces.empty.description')).not.toBeInTheDocument();
+    expect(screen.queryByText('subspaces.empty.clearFilters')).not.toBeInTheDocument();
+  });
+
+  test('a search that matches nothing keeps the search wording and offers to clear it', async () => {
+    mockUseElementWidth.mockReturnValue([undefined, vi.fn()]);
+    const user = userEvent.setup();
+    render(<SpaceSubspacesList subspaces={[card('a', 'Alpha')]} />);
+
+    await user.type(screen.getByRole('searchbox'), 'zzz');
+
+    expect(screen.getByRole('heading', { name: 'subspaces.empty.title' })).toBeInTheDocument();
+    expect(screen.getByText('subspaces.empty.description')).toBeInTheDocument();
+    expect(screen.queryByText('subspaces.empty.noneTitle')).not.toBeInTheDocument();
+
+    await user.click(screen.getByText('subspaces.empty.clearFilters'));
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
   });
 });

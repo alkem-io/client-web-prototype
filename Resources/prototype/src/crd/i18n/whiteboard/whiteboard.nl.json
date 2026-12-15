@@ -7,7 +7,12 @@
     "guestNameLabel": "Weergavenaam gast",
     "joinButton": "Deelnemen als gast",
     "joiningButton": "Deelnemen...",
-    "signInButton": "Inloggen bij Alkemio"
+    "signInButton": "Inloggen bij Alkemio",
+    "error": {
+      "required": "Voer een naam in.",
+      "tooLong": "De naam mag maximaal 50 tekens bevatten.",
+      "invalidCharacters": "De naam mag alleen letters, cijfers, spaties, koppeltekens en underscores bevatten."
+    }
   },
   "error": {
     "notFound": {
@@ -17,6 +22,14 @@
     "serverError": {
       "title": "Er ging iets mis",
       "message": "We konden dit whiteboard niet laden. Probeer het opnieuw."
+    },
+    "invalidOffer": {
+      "title": "Link niet geldig",
+      "message": "Deze whiteboardlink is niet geldig. Vraag degene die hem heeft gedeeld om een nieuwe link."
+    },
+    "sessionEnded": {
+      "title": "Sessie beëindigd",
+      "message": "Je sessie is beëindigd. Probeer opnieuw om dit whiteboard te openen."
     },
     "retry": "Opnieuw proberen"
   },
@@ -69,12 +82,6 @@
         "generic": "Je kunt dit whiteboard niet bewerken om een van de volgende redenen:\n\n- Je bent 2 uur of langer inactief\n- Je bent geen lid van de space\n- Deze space staat slechts één whiteboard editor tegelijk toe\n- Deze space staat meer gelijktijdige editors toe, maar het maximum aantal deelnemers is bereikt"
       }
     }
-  },
-  "disconnected": {
-    "reconnect": "Opnieuw verbinden",
-    "reloadPage": "Pagina opnieuw laden",
-    "countdown": "({{seconds}}s)",
-    "close": "Sluiten"
   },
   "preview": {
     "editButton": "Voorbeeldinstellingen voor whiteboard bewerken",

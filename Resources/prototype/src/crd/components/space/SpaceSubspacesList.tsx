@@ -1,5 +1,5 @@
 import { Folder } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilterResultsSummary } from '@/crd/components/common/FilterResultsSummary';
 import { TagFilterPopover } from '@/crd/components/common/TagFilterPopover';
@@ -35,6 +35,9 @@ type SpaceSubspacesListProps = {
   initialVisibleCount?: number;
   /** Hide the status filter pills and tag filter chips — keep only the search. */
   disableFilters?: boolean;
+  hasMore?: boolean;
+  loading?: boolean;
+  onLoadMore?: () => void;
   className?: string;
 };
 
@@ -69,6 +72,9 @@ export function SpaceSubspacesList({
   variant = 'compact',
   initialVisibleCount,
   disableFilters = false,
+  hasMore,
+  loading,
+  onLoadMore,
   className,
 }: SpaceSubspacesListProps) {
   const { t } = useTranslation('crd-space');
@@ -76,6 +82,17 @@ export function SpaceSubspacesList({
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [showAll, setShowAll] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasMore || loading || !onLoadMore || !sentinel.current) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) onLoadMore();
+    });
+    observer.observe(sentinel.current);
+    return () => observer.disconnect();
+  }, [hasMore, loading, onLoadMore]);
+
   // The list's own measured width (never a viewport breakpoint) decides whether an
   // all-empty expanded item constrains to the identity block's width or goes full width.
   const [listWidth, listWidthRef] = useElementWidth();
@@ -262,6 +279,7 @@ export function SpaceSubspacesList({
           {showMoreToggle}
         </>
       )}
+      {hasMore && <div ref={sentinel} aria-hidden="true" />}
     </section>
   );
 }
@@ -269,10 +287,15 @@ export function SpaceSubspacesList({
 function EmptyState({ hasActiveFilter, onClear }: { hasActiveFilter: boolean; onClear: () => void }) {
   const { t } = useTranslation('crd-space');
   return (
-    <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed border-border rounded-lg">
+    <div className="flex flex-col items-center justify-center px-4 py-16 text-center border-2 border-dashed border-border rounded-lg">
       <Folder className="w-10 h-10 text-muted-foreground opacity-50 mb-3" aria-hidden="true" />
-      <h3 className="text-subsection-title text-foreground">{t('subspaces.empty.title')}</h3>
-      <p className="text-body text-muted-foreground mt-1">{t('subspaces.empty.description')}</p>
+      {/* Search wording only when a search or filter is what emptied the list. */}
+      <h3 className="text-subsection-title text-foreground">
+        {hasActiveFilter ? t('subspaces.empty.title') : t('subspaces.empty.noneTitle')}
+      </h3>
+      <p className="text-body text-muted-foreground mt-1">
+        {hasActiveFilter ? t('subspaces.empty.description') : t('subspaces.empty.noneDescription')}
+      </p>
       {hasActiveFilter && (
         <Button variant="link" className="mt-2 text-primary" onClick={onClear}>
           {t('subspaces.empty.clearFilters')}

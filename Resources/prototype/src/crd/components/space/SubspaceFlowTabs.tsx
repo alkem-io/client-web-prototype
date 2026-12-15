@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useDragScroll } from '@/crd/hooks/useDragScroll';
 import { useMediaQuery } from '@/crd/hooks/useMediaQuery';
+import { scrollIntoViewHorizontally } from '@/crd/lib/scrollIntoViewHorizontally';
 import { cn } from '@/crd/lib/utils';
 import { Button } from '@/crd/primitives/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/crd/primitives/sheet';
@@ -36,6 +37,8 @@ export type SubspaceFlowTabsProps = {
   mobileMenuContent?: ReactNode;
   /** Drawer header label. Defaults to the `flow.menu` translation. */
   mobileMenuTitle?: string;
+  /** Shown instead of the phases when there are none to list. Defaults to the `flow.emptyState` translation. */
+  emptyMessage?: string;
   className?: string;
 };
 
@@ -66,6 +69,7 @@ export function SubspaceFlowTabs({
   onMobileMenuOpenChange,
   mobileMenuContent,
   mobileMenuTitle,
+  emptyMessage,
   className,
 }: SubspaceFlowTabsProps) {
   const { t } = useTranslation('crd-subspace');
@@ -95,7 +99,7 @@ export function SubspaceFlowTabs({
   if (isMobile) {
     return (
       <>
-        {phases.length === 0 && <EmptyFlowState className={className} />}
+        {phases.length === 0 && <EmptyFlowState className={className} message={emptyMessage} />}
         <MobileFlowBar
           phases={phases}
           activePhaseId={activePhaseId}
@@ -114,7 +118,7 @@ export function SubspaceFlowTabs({
     return (
       <>
         <div className={cn('flex items-center gap-4', className)}>
-          <EmptyFlowState className="flex-1" />
+          <EmptyFlowState className="flex-1" message={emptyMessage} />
           {action && <div className="shrink-0 flex items-center">{action}</div>}
         </div>
         {drawer}
@@ -139,13 +143,13 @@ export function SubspaceFlowTabs({
   );
 }
 
-function EmptyFlowState({ className }: { className?: string }) {
+function EmptyFlowState({ className, message }: { className?: string; message?: string }) {
   const { t } = useTranslation('crd-subspace');
   return (
     <div
       className={cn('flex items-center justify-center py-6 border-2 border-dashed border-border rounded-lg', className)}
     >
-      <p className="text-body text-muted-foreground">{t('flow.emptyState')}</p>
+      <p className="text-body text-muted-foreground">{message ?? t('flow.emptyState')}</p>
     </div>
   );
 }
@@ -178,7 +182,7 @@ function DesktopFlowStrip({
   const dragScroll = useDragScroll<HTMLDivElement>();
 
   useEffect(() => {
-    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    scrollIntoViewHorizontally(activeTabRef.current);
   }, [activePhaseId]);
 
   return (
@@ -281,7 +285,7 @@ function MobileFlowBar({
   const activeTabRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    activeTabRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    scrollIntoViewHorizontally(activeTabRef.current);
   }, [activePhaseId]);
 
   if (!hasMobileFlowBar(phases.length, !!onMobileMenuOpenChange)) {
@@ -292,7 +296,7 @@ function MobileFlowBar({
     <>
       {createPortal(
         <nav
-          className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border"
+          className="fixed bottom-[var(--cookie-banner-height,0px)] left-0 right-0 z-40 bg-background border-t border-border"
           aria-label={t('a11y.bottomBar')}
         >
           <div className="flex items-center h-14">

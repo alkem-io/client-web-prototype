@@ -5,6 +5,7 @@ import { GridOverlay } from '@/crd/layouts/components/GridOverlay';
 import { Footer } from '@/crd/layouts/Footer';
 import { Header } from '@/crd/layouts/Header';
 import type {
+  CrdAuthenticationState,
   CrdFooterLinks,
   CrdLanguageOption,
   CrdNavigationHrefs,
@@ -15,7 +16,7 @@ import { MAIN_CONTENT_ID } from '@/crd/lib/mainContent';
 
 type CrdLayoutProps = {
   user?: CrdUserInfo;
-  authenticated: boolean;
+  authenticated?: CrdAuthenticationState;
   navigationHrefs: CrdNavigationHrefs;
   isAdmin?: boolean;
   pendingInvitationsCount?: number;
@@ -36,6 +37,7 @@ type CrdLayoutProps = {
   onHelpClick?: () => void;
   onRefreshClick?: () => void;
   footerLinks?: CrdFooterLinks;
+  onCookieSettingsClick?: () => void;
   showGridToggle?: boolean;
   /** When true the header's inner content fills all 12 grid columns (full-width space pages). */
   fullWidth?: boolean;
@@ -69,6 +71,7 @@ export function CrdLayout({
   onHelpClick,
   onRefreshClick,
   footerLinks,
+  onCookieSettingsClick,
   showGridToggle,
   fullWidth,
   overlayBanner,
@@ -120,6 +123,7 @@ export function CrdLayout({
         currentLanguage={currentLanguage}
         onLanguageChange={onLanguageChange}
         onSupportClick={onHelpClick}
+        onCookieSettingsClick={onCookieSettingsClick}
       />
       {showGridToggle && <GridOverlay />}
     </div>

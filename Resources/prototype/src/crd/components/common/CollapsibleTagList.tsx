@@ -1,7 +1,8 @@
 import type { VariantProps } from 'class-variance-authority';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TruncatedTag } from '@/crd/components/common/TruncatedTag';
+import { observeElementSize } from '@/crd/lib/observeElementSize';
 import { cn } from '@/crd/lib/utils';
 import { badgeVariants } from '@/crd/primitives/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/crd/primitives/popover';
@@ -18,6 +19,8 @@ type CollapsibleTagListProps = {
   /** Badge variant for display (non-interactive) tags. Default `'secondary'`. */
   variant?: VariantProps<typeof badgeVariants>['variant'];
   className?: string;
+  /** Share one size-observation batch across the list (the lazy-loading feature); off, each element has its own. */
+  batched?: boolean;
 };
 
 const ROW_GAP_PX = 6; // matches `gap-1.5`
@@ -40,10 +43,10 @@ export function CollapsibleTagList({
   onTagClick,
   variant = 'secondary',
   className,
+  batched = false,
 }: CollapsibleTagListProps) {
   const { t } = useTranslation('crd-common');
   const interactive = Boolean(onTagClick);
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLUListElement>(null);
   const [visibleCount, setVisibleCount] = useState(tags.length);
   const itemsKey = tags.join('\u0001');
@@ -111,18 +114,11 @@ export function CollapsibleTagList({
     setVisibleCount(Math.max(1, best));
   };
 
-  // Re-measure on mount, when tags change, and when the available width changes.
-  useLayoutEffect(() => {
-    recompute();
-  }, [itemsKey, maxRows, interactive, variant]);
-
+  // The first notification measures the hidden mirror after layout. Resubscribe when its contents change.
   useEffect(() => {
-    const wrap = wrapperRef.current;
-    if (!wrap) return;
-    const ro = new ResizeObserver(() => recompute());
-    ro.observe(wrap);
-    return () => ro.disconnect();
-  }, [itemsKey, maxRows]);
+    const mirror = measureRef.current;
+    return mirror ? observeElementSize(mirror, recompute, batched) : undefined;
+  }, [itemsKey, maxRows, interactive, variant, batched]);
 
   if (tags.length === 0) return null;
 
@@ -133,7 +129,7 @@ export function CollapsibleTagList({
     if (!interactive) {
       return (
         <li key={`${tag}-${index}`} className="min-w-0 max-w-full">
-          <TruncatedTag text={tag} variant={variant} className="text-badge px-2 py-0 rounded-full" />
+          <TruncatedTag text={tag} variant={variant} className="text-badge px-2 py-0 rounded-full" batched={batched} />
         </li>
       );
     }
@@ -164,7 +160,7 @@ export function CollapsibleTagList({
   };
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div className="relative">
       {/* Hidden mirror: full tag set + worst-case +N, measured for row fitting. */}
       <ul
         ref={measureRef}

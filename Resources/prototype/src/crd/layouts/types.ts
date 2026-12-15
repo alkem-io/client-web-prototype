@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+export type CrdAuthenticationState = boolean | 'loading' | 'unavailable';
+
 export type CrdUserInfo = {
   name: string;
   avatarUrl?: string;
@@ -13,10 +15,10 @@ export type CrdUserInfo = {
 export type CrdNavigationHrefs = {
   home: string;
   spaces: string;
-  messages: string;
-  notifications: string;
-  profile: string;
-  account: string;
+  messages?: string;
+  notifications?: string;
+  profile?: string;
+  account?: string;
   admin: string;
   login: string;
 };
@@ -26,6 +28,10 @@ export type CrdFooterLinks = {
   privacy?: string;
   security?: string;
   about?: string;
+  /** The third-party licence notices page; opens in a new tab. */
+  thirdPartyLicenses?: string;
+  /** Show that page in a dialog instead: for the store app and the installed PWA, which have no tabs and no back control. */
+  thirdPartyLicensesInDialog?: boolean;
 };
 
 export type CrdLanguageOption = {

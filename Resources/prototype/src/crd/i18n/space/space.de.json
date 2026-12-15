@@ -1,4 +1,13 @@
 {
+  "spaceDeletion": {
+    "checking": "Es wird geprüft, ob dieser Space gelöscht werden kann…",
+    "unavailable": "Es konnte nicht geprüft werden, ob dieser Space gelöscht werden kann. Schließen Sie den Dialog und versuchen Sie es erneut.",
+    "children": "Subspaces, die zuerst gelöscht oder verschoben werden müssen",
+    "knowledgeUsers": "Virtual Contributors, die deaktiviert werden und deren Daten erhalten bleiben",
+    "knowledgeBlockers": "Virtual Contributors, die diesen Space als einzige Wissensquelle nutzen",
+    "other": "Weitere Hindernisse für das Löschen",
+    "denied": "Sie können diesen Beitragenden nicht deaktivieren"
+  },
   "common": {
     "Callout": "Beitrag",
     "callout": "Beitrag",
@@ -13,7 +22,9 @@
     "dashboard": "Übersicht",
     "community": "Gemeinschaft",
     "subspaces": "Unterbereiche",
-    "knowledgeBase": "Wissensdatenbank"
+    "knowledgeBase": "Wissensdatenbank",
+    "unavailable": "Dieser Inhalt ist noch nicht verfügbar.",
+    "unavailableRf3": "Dieser Inhalt ist noch nicht verfügbar. (WP-RF3)"
   },
   "visibility": {
     "archived": "Dieser Bereich ist archiviert und schreibgeschützt.",
@@ -25,12 +36,14 @@
     "searchPlaceholder": "Beiträge suchen...",
     "searchLabel": "Beiträge suchen",
     "noResults": "Keine Treffer",
+    "tagsUnavailable": "Schlagwörter sind noch nicht verfügbar.",
     "search": {
       "emptyTitle": "Keine Treffer",
       "emptyDescription": "Kein Inhalt in diesem Bereich entspricht deiner Suche.",
       "errorTitle": "Suche nicht verfügbar",
       "errorDescription": "Bei der Suche ist ein Fehler aufgetreten. Bitte versuche es erneut.",
       "retry": "Erneut versuchen",
+      "notAvailable": "Die Suche ist noch nicht verfügbar.",
       "loadingLabel": "Suchergebnisse werden geladen",
       "appendingLabel": "Weitere Ergebnisse werden geladen",
       "tagLabel_one": "dem Tag",
@@ -234,6 +247,7 @@
     "documentReplaceConfirm": "Datei ersetzen",
     "documentReplaceErrorSameType": "Die Ersatzdatei muss dieselbe Art von Dokument sein wie die aktuelle: {{type}} ({{ext}}).",
     "documentReplaceSuccess": "Datei ersetzt.",
+    "documentReplaceLocked": "Dieses Dokument wird gerade bearbeitet. Versuchen Sie es erneut, sobald es niemand mehr bearbeitet.",
     "documentReplaceError": "Die Datei konnte nicht ersetzt werden. Bitte versuchen Sie es erneut.",
     "comments": "{{count}} Kommentare",
     "commentsZero": "0 Kommentare",
@@ -270,6 +284,8 @@
     "linkCreate": "Hinzufügen",
     "linkAddAnother": "Weiteren Link hinzufügen",
     "linkRemoveRow": "Diesen Link entfernen",
+    "linksCreateFailed_one": "{{count}} von {{total}} Links konnte nicht hinzugefügt werden.",
+    "linksCreateFailed_other": "{{count}} von {{total}} Links konnten nicht hinzugefügt werden.",
     "linkDefaultName": "Neuer Link",
     "linkDefaultNameNumbered": "Neuer Link ({{count}})",
     "linkCancelConfirmTitle": "Änderungen verwerfen?",
@@ -314,7 +330,9 @@
     "contributors": "Mitwirkende",
     "subspaces": "Unterbereiche",
     "spacesHidden": "Einige Spaces in dieser Übersicht werden nicht angezeigt, weil du keinen Zugriff darauf hast.",
-    "form": "Formular"
+    "form": "Formular",
+    "documentImportFailed": "Dieses Dokument konnte nicht importiert werden.",
+    "documentImporting": "Wird importiert…"
   },
   "contribution": {
     "edit": "Bearbeiten",
@@ -374,6 +392,8 @@
     "empty": {
       "title": "Keine Unterbereiche gefunden",
       "description": "Keine Unterbereiche entsprechen Ihrer aktuellen Suche oder Ihrem Filter.",
+      "noneTitle": "Noch keine Unterbereiche",
+      "noneDescription": "Hier gibt es noch keine Unterbereiche.",
       "clearFilters": "Filter zurücksetzen"
     },
     "expandedCard": {
@@ -558,6 +578,7 @@
     "maxMid": "Darf höchstens {{count}} Zeichen enthalten",
     "maxMarkdown": "Darf höchstens {{count}} Zeichen enthalten",
     "minPollOptions": "Mindestens {{count}} Optionen sind erforderlich",
+    "taskBoardFraming": "Ein Aufgabenboard lässt sich nicht mit hinzugefügten Beitragsinhalten kombinieren. Entferne den hinzugefügten Inhalt oder wähle einen anderen Antworttyp.",
     "maxPollOptions": "Höchstens {{count}} Optionen sind erlaubt",
     "pollOptionRequired": "Der Optionstext ist erforderlich",
     "referenceTitleRequired": "Titel ist erforderlich, wenn eine URL angegeben wird",
@@ -581,6 +602,7 @@
     "notifyMembers": "Bereichsmitglieder benachrichtigen",
     "titleRequiredHint": "Fügen Sie Ihrem Beitrag einen Titel hinzu, um fortzufahren",
     "descriptionTooLongHint": "Kürzen Sie die Beschreibung, um fortzufahren – sie überschreitet die zulässige Länge",
+    "filesUploadingHint": "Warten Sie, bis die Dateien hochgeladen sind, um fortzufahren",
     "saveDraft": "Entwurf speichern",
     "save": "Speichern",
     "publish": "Veröffentlichen",
@@ -716,6 +738,7 @@
     "contributions": "Beiträge"
   },
   "memo": {
+    "previewRefreshFailed": "Das Memo wurde gespeichert. Die Vorschau konnte nicht aktualisiert werden.",
     "close": "Schließen",
     "stubDialog": {
       "message": "Memo-Editor kommt bald — Klartextvorschau wird angezeigt."
@@ -727,6 +750,7 @@
       "cancel": "Bearbeitung abbrechen"
     },
     "footer": {
+      "ownerNotAvailable": "noch nicht verfügbar",
       "connected": "Verbunden",
       "connecting": "Verbindung wird hergestellt…",
       "disconnected": "Getrennt",
@@ -740,7 +764,6 @@
       "connectedUsersLabel": "Verbundene Benutzer",
       "moreConnectedUsers_one": "{{count}} weiterer verbundener Benutzer",
       "moreConnectedUsers_other": "{{count}} weitere verbundene Benutzer",
-      "guestWarning": "Du bearbeitest als Gast",
       "delete": "Notiz löschen",
       "readonlyReason": {
         "connecting": "Verbindung zum Zusammenarbeitsdienst wird hergestellt…",
@@ -831,8 +854,22 @@
         "failed": "Die PDF konnte nicht signiert werden",
         "expired": "Dieser Signierversuch ist abgelaufen",
         "prepare-error": "Die exakte Memo-Kopie konnte nicht vorbereitet werden",
+        "pdf-certified-no-changes": "Dieses PDF wurde ohne Änderungsrechte zertifiziert und kann nicht signiert werden.",
+        "pdf-cosigning-not-available": "Das Mitsignieren eines bereits signierten Dokuments ist noch nicht verfügbar.",
         "continue-error": "Der Signiervorgang konnte nicht gestartet werden. Bereiten Sie eine neue Kopie vor und versuchen Sie es erneut.",
         "return-error": "Das Signierergebnis konnte nicht geladen werden"
+      },
+      "document": {
+        "title": "Dokument signieren",
+        "previewTitle": "Vorschau der Dokument-Signatur",
+        "editableTitle": "Das Dokument bleibt bearbeitbar",
+        "editableDescription": "Beim Signieren wird eine separate PDF-Kopie erstellt; die Bearbeitungsrechte des Dokuments ändern sich nicht.",
+        "historyDescription": "Jede Zeile ist eine signierte PDF-Kopie. Das Dokument bleibt bearbeitbar.",
+        "stage": {
+          "preparing": "Die exakte Dokument-Kopie wird zum Signieren vorbereitet",
+          "pending": "Der Signiervorgang läuft noch. Schließen Sie dieses Ergebnis und öffnen Sie später die signierten Kopien des betreffenden Dokuments, um nach einem fertiggestellten Exemplar zu sehen.",
+          "prepare-error": "Die exakte Dokument-Kopie konnte nicht vorbereitet werden"
+        }
       }
     },
     "downloadPdf": {
@@ -885,7 +922,6 @@
       "connectedUsersLabel": "Verbundene Benutzer",
       "moreConnectedUsers_one": "{{count}} weiterer verbundener Benutzer",
       "moreConnectedUsers_other": "{{count}} weitere verbundene Benutzer",
-      "guestWarning": "Du bearbeitest als Gast",
       "delete": "Dokument löschen",
       "readonlyReason": {
         "connecting": "Verbindung zum Zusammenarbeitsdienst wird hergestellt…",
@@ -939,6 +975,8 @@
     "downloadVideo": "Video herunterladen",
     "fullscreen": "Vollbild aktivieren",
     "exitFullscreen": "Vollbild verlassen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
     "emptyState": {
       "title": "Noch keine Bilder",
       "action": "Bilder hinzufügen"
@@ -1005,6 +1043,7 @@
     "count": "{{count}} Kommentare",
     "count_one": "1 Kommentar",
     "loading": "Kommentare werden geladen...",
+    "unavailable": "Kommentare sind derzeit nicht verfügbar.",
     "empty": "Noch keine Kommentare",
     "unknownUser": "Unbekannter Benutzer",
     "signInToComment": "Melde dich an, um zu kommentieren, antworten oder reagieren.",
@@ -1156,6 +1195,7 @@
       "actions": "Aktionen für {{name}}",
       "viewProfile": "Profil ansehen",
       "message": "Nachricht",
+      "messageUnavailable": "Ob diese Person Nachrichten annimmt, ist noch nicht verfügbar.",
       "website": "Website von {{name}} besuchen (öffnet in einem neuen Tab)",
       "opensInNewTab": "öffnet in einem neuen Tab",
       "joined": "Diesem Space im {{date}} beigetreten"
@@ -1380,6 +1420,8 @@
     },
     "singleTitle": "Antwort von {{name}}",
     "loadFailed": "Die Antworten konnten nicht geladen werden.",
+    "ownLoadFailed": "Ihre Antwort konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
     "exportCsv": "CSV exportieren",
     "exporting": "Wird exportiert…",
     "exportFailed": "Die Antworten konnten nicht exportiert werden. Bitte versuche es erneut.",

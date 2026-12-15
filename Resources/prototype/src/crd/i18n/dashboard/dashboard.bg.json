@@ -40,6 +40,10 @@
     "homeSpaceSettings": "Настройки на началното пространство",
     "private": "Частно"
   },
+  "myTasks": {
+    "title": "Моите задачи",
+    "untitled": "Задача без име"
+  },
   "activity": {
     "spacesTitle": "Последна активност в моите пространства",
     "personalTitle": "Моята последна активност",
@@ -187,6 +191,11 @@
     "createSpaceDescription": "Започни да си сътрудничиш, като създадеш първото си пространство"
   },
   "pendingMemberships": {
+    "withdraw": {
+      "action": "Оттегляне на кандидатурата",
+      "description": "Можете да кандидатствате отново за това пространство по-късно.",
+      "confirm": "Оттегляне"
+    },
     "title": "Чакащи членства",
     "empty": "Нямаш отворени покани или заявления.",
     "loading": "Зареждане на чакащи членства",
@@ -211,8 +220,7 @@
     "orgInvitationDialog": {
       "title": "Покана за {{organizationName}}",
       "accept": "Приеми",
-      "role": "Роля",
-      "spacesToJoin": "При приемане се присъединява към: {{spaces}}"
+      "role": "Роля"
     },
     "orgAssociateInvitationsSection": "Покани за асоцииран",
     "orgAssociateApplicationsSection": "Кандидатури за асоцииран",

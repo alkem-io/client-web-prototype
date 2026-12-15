@@ -88,6 +88,9 @@ export function ContributorPreviewSheet({
             </Button>
           )}
         </div>
+        {contributor.messageUnavailable && onMessage && (
+          <p className="mt-3 text-caption text-muted-foreground">{t('contributors.card.messageUnavailable')}</p>
+        )}
       </SheetContent>
     </Sheet>
   );

@@ -3,9 +3,11 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlkemioLogo } from '@/crd/components/common/AlkemioLogo';
 import { useMediaQuery } from '@/crd/hooks/useMediaQuery';
+import { HeaderLink } from '@/crd/layouts/components/HeaderLink';
 import { PlatformNavigationMenu } from '@/crd/layouts/components/PlatformNavigationMenu';
 import { UserMenu } from '@/crd/layouts/components/UserMenu';
 import type {
+  CrdAuthenticationState,
   CrdLanguageOption,
   CrdNavigationHrefs,
   CrdPlatformNavigationItem,
@@ -41,6 +43,12 @@ function HeaderIconButton({ onClick, href, ariaLabel, icon, badge }: HeaderIconB
       </Button>
     );
   }
+  if (!href)
+    return (
+      <Button variant="ghost" size="icon" disabled={true} aria-label={ariaLabel}>
+        {icon}
+      </Button>
+    );
   return (
     <Button
       variant="ghost"
@@ -49,17 +57,17 @@ function HeaderIconButton({ onClick, href, ariaLabel, icon, badge }: HeaderIconB
       aria-label={ariaLabel}
       asChild={true}
     >
-      <a href={href}>
+      <HeaderLink href={href}>
         {icon}
         {badge}
-      </a>
+      </HeaderLink>
     </Button>
   );
 }
 
 type HeaderProps = {
   user?: CrdUserInfo;
-  authenticated: boolean;
+  authenticated?: CrdAuthenticationState;
   navigationHrefs: CrdNavigationHrefs;
   isAdmin?: boolean;
   pendingInvitationsCount?: number;
@@ -176,13 +184,13 @@ export function Header({
             {/* Left: Logo + breadcrumbs. The pill padding (`px-3 py-1`) is unconditional: toggling
                 it with the pill moved the contents 12px sideways / 8px down on every transition. */}
             <div className={cn('flex items-center gap-2 md:gap-4 min-w-0 px-1 md:px-3 py-1', pillClasses)}>
-              <a
+              <HeaderLink
                 href={navigationHrefs.home}
                 className="flex items-center justify-center shrink-0 max-md:size-11"
                 aria-label={t('header.home')}
               >
                 <AlkemioLogo className="w-8 h-8" />
-              </a>
+              </HeaderLink>
               {breadcrumbs && (
                 <>
                   <div className={cn('h-6 w-px hidden md:block', isTransparent ? 'bg-foreground/20' : 'bg-border')} />
@@ -199,9 +207,10 @@ export function Header({
                 icon={<Search aria-hidden="true" className="w-5 h-5" />}
               />
 
-              {authenticated && (
+              {authenticated === true && user && (onMessagesClick || navigationHrefs.messages) && (
                 <HeaderIconButton
                   onClick={onMessagesClick}
+                  href={navigationHrefs.messages}
                   ariaLabel={incomingCallLabel ? `${incomingCallLabel}. ${t('header.messages')}` : t('header.messages')}
                   icon={
                     incomingCallLabel ? (
@@ -225,7 +234,7 @@ export function Header({
                 />
               )}
 
-              {authenticated && (
+              {authenticated === true && user && (onNotificationsClick || navigationHrefs.notifications) && (
                 <HeaderIconButton
                   onClick={onNotificationsClick}
                   href={navigationHrefs.notifications}
@@ -256,30 +265,49 @@ export function Header({
                   aria-label={t('header.spaces')}
                   asChild={true}
                 >
-                  <a href={navigationHrefs.spaces}>
+                  <HeaderLink href={navigationHrefs.spaces}>
                     <LayoutGrid aria-hidden="true" className="w-5 h-5" />
-                  </a>
+                  </HeaderLink>
                 </Button>
               )}
 
               <div className={cn('h-6 w-px hidden md:block', isTransparent ? 'bg-foreground/20' : 'bg-border')} />
 
-              <UserMenu
-                user={user}
-                authenticated={authenticated}
-                navigationHrefs={navigationHrefs}
-                isAdmin={isAdmin}
-                pendingInvitationsCount={pendingInvitationsCount}
-                platformNavigationItems={platformNavigationItems}
-                languages={languages}
-                currentLanguage={currentLanguage}
-                onLogout={onLogout}
-                onPendingMembershipsClick={onPendingMembershipsClick}
-                onHelpClick={onHelpClick}
-                onRefreshClick={onRefreshClick}
-                onLanguageChange={onLanguageChange}
-                showGridToggle={showGridToggle}
-              />
+              {authenticated === 'loading' ? (
+                <output>{t('loading', { ns: 'crd-common' })}</output>
+              ) : authenticated === 'unavailable' ? null : authenticated && !user ? (
+                <Button variant="ghost" size="sm" onClick={onLogout} disabled={!onLogout}>
+                  {t('header.logout')}
+                </Button>
+              ) : authenticated === undefined ? (
+                <>
+                  <Button variant="ghost" size="sm" asChild={true}>
+                    <a href={navigationHrefs.login}>{t('header.login')}</a>
+                  </Button>
+                  {onLogout && (
+                    <Button variant="ghost" size="sm" onClick={onLogout}>
+                      {t('header.logout')}
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <UserMenu
+                  user={user}
+                  authenticated={authenticated}
+                  navigationHrefs={navigationHrefs}
+                  isAdmin={isAdmin}
+                  pendingInvitationsCount={pendingInvitationsCount}
+                  platformNavigationItems={platformNavigationItems}
+                  languages={languages}
+                  currentLanguage={currentLanguage}
+                  onLogout={onLogout}
+                  onPendingMembershipsClick={onPendingMembershipsClick}
+                  onHelpClick={onHelpClick}
+                  onRefreshClick={onRefreshClick}
+                  onLanguageChange={onLanguageChange}
+                  showGridToggle={showGridToggle}
+                />
+              )}
             </nav>
           </div>
         </div>

@@ -69,6 +69,19 @@ describe('ContributorHoverCard', () => {
     expect(screen.queryByRole('button', MESSAGE)).not.toBeInTheDocument();
   });
 
+  test('a refused contactability lookup keeps Message off and says the answer is not available yet', async () => {
+    renderCard({ ...bob, canMessage: false, messageUnavailable: true }, vi.fn());
+    await openByHover();
+    expect(screen.queryByRole('button', MESSAGE)).not.toBeInTheDocument();
+    expect(screen.getByText('contributors.card.messageUnavailable')).toBeInTheDocument();
+  });
+
+  test('a resolved "does not accept messages" shows no unavailable reason', async () => {
+    renderCard({ ...bob, canMessage: false }, vi.fn());
+    await openByHover();
+    expect(screen.queryByText('contributors.card.messageUnavailable')).not.toBeInTheDocument();
+  });
+
   test('without an onMessage handler there is no message button', async () => {
     renderCard(bob);
     await openByHover();
@@ -131,6 +144,13 @@ describe('ContributorHoverCard on a touch screen', () => {
   const tap = () => userEvent.click(screen.getByRole('link', { name: 'Bob' }));
   const sheet = () => screen.getByRole('dialog', { name: 'Bob Builder' });
   const VIEW_PROFILE = { name: 'contributors.card.viewProfile' };
+
+  test('the sheet of a refused contactability lookup says the answer is not available yet, without Message', async () => {
+    renderCard({ ...bob, canMessage: false, messageUnavailable: true }, vi.fn());
+    await tap();
+    expect(within(sheet()).queryByRole('button', MESSAGE)).not.toBeInTheDocument();
+    expect(within(sheet()).getByText('contributors.card.messageUnavailable')).toBeInTheDocument();
+  });
 
   test('a tap opens a sheet with the preview and both actions instead of following the link', async () => {
     const onMessage = vi.fn();

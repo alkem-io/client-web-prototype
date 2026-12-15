@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MarkdownContent } from '@/crd/components/common/MarkdownContent';
 import { backgroundGradient } from '@/crd/lib/backgroundGradient';
+import { fileImageSize } from '@/crd/lib/utils';
 import { Badge } from '@/crd/primitives/badge';
 import { Button } from '@/crd/primitives/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/crd/primitives/dialog';
@@ -15,6 +16,7 @@ export function TemplatePreviewDialog({
   header,
   content,
   contentLoading,
+  contentError,
   onEdit,
 }: TemplatePreviewDialogProps) {
   const { t } = useTranslation('crd-templates');
@@ -47,7 +49,11 @@ export function TemplatePreviewDialog({
               {header.description && (
                 <MarkdownContent content={header.description} className="text-body text-muted-foreground" />
               )}
-              {content ? (
+              {contentError ? (
+                <p role="alert" className="text-destructive">
+                  {contentError}
+                </p>
+              ) : content ? (
                 <TemplateContentPreview content={content} loading={contentLoading} className="max-h-none pr-0" />
               ) : (
                 <TemplateContentPreview
@@ -62,7 +68,7 @@ export function TemplatePreviewDialog({
               <div className="space-y-4">
                 <div className="aspect-video w-full overflow-hidden rounded-md border">
                   {header.bannerUrl ? (
-                    <img src={header.bannerUrl} alt="" className="size-full object-cover" />
+                    <img src={fileImageSize(header.bannerUrl, 'card')} alt="" className="size-full object-cover" />
                   ) : (
                     <div
                       className="size-full flex items-center justify-center"
@@ -79,7 +85,11 @@ export function TemplatePreviewDialog({
               </div>
 
               <div className="min-w-0">
-                {content ? (
+                {contentError ? (
+                  <p role="alert" className="text-destructive">
+                    {contentError}
+                  </p>
+                ) : content ? (
                   <TemplateContentPreview content={content} loading={contentLoading} className="max-h-none pr-0" />
                 ) : (
                   <TemplateContentPreview

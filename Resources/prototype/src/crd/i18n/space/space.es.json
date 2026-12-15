@@ -1,4 +1,13 @@
 {
+  "spaceDeletion": {
+    "checking": "Comprobando si se puede eliminar este espacio…",
+    "unavailable": "No se pudo comprobar si se puede eliminar este espacio. Cierra el diálogo e inténtalo de nuevo.",
+    "children": "Subespacios que debes eliminar o mover primero",
+    "knowledgeUsers": "Colaboradores virtuales que se desactivarán y conservarán sus datos",
+    "knowledgeBlockers": "Colaboradores virtuales que usan este espacio como única fuente de conocimiento",
+    "other": "Otros impedimentos para la eliminación",
+    "denied": "No puedes desactivar a este colaborador"
+  },
   "common": {
     "Callout": "Publicación",
     "callout": "publicación",
@@ -13,7 +22,9 @@
     "dashboard": "Panel",
     "community": "Comunidad",
     "subspaces": "Subespacios",
-    "knowledgeBase": "Base de conocimiento"
+    "knowledgeBase": "Base de conocimiento",
+    "unavailable": "Este contenido aún no está disponible.",
+    "unavailableRf3": "Este contenido aún no está disponible. (WP-RF3)"
   },
   "visibility": {
     "archived": "Este Espacio está archivado y es de solo lectura.",
@@ -25,12 +36,14 @@
     "searchPlaceholder": "Buscar publicaciones...",
     "searchLabel": "Buscar publicaciones",
     "noResults": "Sin resultados",
+    "tagsUnavailable": "Las etiquetas aún no están disponibles.",
     "search": {
       "emptyTitle": "Sin resultados",
       "emptyDescription": "Ningún contenido de esta sección coincide con tu búsqueda.",
       "errorTitle": "La búsqueda no está disponible",
       "errorDescription": "Algo salió mal durante la búsqueda. Inténtalo de nuevo.",
       "retry": "Reintentar",
+      "notAvailable": "La búsqueda aún no está disponible.",
       "loadingLabel": "Cargando resultados de búsqueda",
       "appendingLabel": "Cargando más resultados",
       "tagLabel_one": "la etiqueta",
@@ -234,6 +247,7 @@
     "documentReplaceConfirm": "Reemplazar archivo",
     "documentReplaceErrorSameType": "El reemplazo debe ser el mismo tipo de documento que el actual: {{type}} ({{ext}}).",
     "documentReplaceSuccess": "Archivo reemplazado.",
+    "documentReplaceLocked": "Este documento se está editando en este momento. Inténtalo de nuevo cuando nadie lo esté editando.",
     "documentReplaceError": "No se pudo reemplazar el archivo. Inténtalo de nuevo.",
     "comments": "{{count}} comentarios",
     "commentsZero": "0 comentarios",
@@ -270,6 +284,8 @@
     "linkCreate": "Añadir",
     "linkAddAnother": "Añadir otro enlace",
     "linkRemoveRow": "Eliminar este enlace",
+    "linksCreateFailed_one": "No se pudo añadir {{count}} de {{total}} enlaces.",
+    "linksCreateFailed_other": "No se pudieron añadir {{count}} de {{total}} enlaces.",
     "linkDefaultName": "Nuevo enlace",
     "linkDefaultNameNumbered": "Nuevo enlace ({{count}})",
     "linkCancelConfirmTitle": "¿Descartar los cambios?",
@@ -314,7 +330,9 @@
     "contributors": "Colaboradores",
     "subspaces": "Subespacios",
     "spacesHidden": "Algunos espacios de esta vista no se muestran porque no tienes acceso a ellos.",
-    "form": "Formulario"
+    "form": "Formulario",
+    "documentImportFailed": "No se pudo importar este documento.",
+    "documentImporting": "Importando…"
   },
   "contribution": {
     "edit": "Editar",
@@ -374,6 +392,8 @@
     "empty": {
       "title": "No se encontraron subespacios",
       "description": "Ningún subespacio coincide con tu búsqueda o filtro actual.",
+      "noneTitle": "Aún no hay subespacios",
+      "noneDescription": "Todavía no hay subespacios que mostrar aquí.",
       "clearFilters": "Borrar filtros"
     },
     "expandedCard": {
@@ -558,6 +578,7 @@
     "maxMid": "No debe superar {{count}} caracteres",
     "maxMarkdown": "No debe superar {{count}} caracteres",
     "minPollOptions": "Se requieren al menos {{count}} opciones",
+    "taskBoardFraming": "Un tablero de tareas no se puede combinar con contenido añadido a la publicación. Quita el contenido añadido o elige otro tipo de respuesta.",
     "maxPollOptions": "Se permiten como máximo {{count}} opciones",
     "pollOptionRequired": "El texto de la opción es obligatorio",
     "referenceTitleRequired": "El título es obligatorio cuando se proporciona una URL",
@@ -581,6 +602,7 @@
     "notifyMembers": "Notificar a los miembros del espacio",
     "titleRequiredHint": "Añade un título a tu publicación para continuar",
     "descriptionTooLongHint": "Acorta la descripción para continuar: supera el límite de longitud",
+    "filesUploadingHint": "Espera a que terminen de subirse los archivos para continuar",
     "saveDraft": "Guardar borrador",
     "save": "Guardar",
     "publish": "Publicar",
@@ -716,6 +738,7 @@
     "contributions": "Contribuciones"
   },
   "memo": {
+    "previewRefreshFailed": "La nota se guardó. No se pudo actualizar la vista previa.",
     "close": "Cerrar",
     "stubDialog": {
       "message": "El editor de notas estará disponible pronto — se muestra una vista previa en texto plano."
@@ -727,6 +750,7 @@
       "cancel": "Cancelar edición"
     },
     "footer": {
+      "ownerNotAvailable": "aún no disponible",
       "connected": "Conectado",
       "connecting": "Conectando…",
       "disconnected": "Desconectado",
@@ -740,7 +764,6 @@
       "connectedUsersLabel": "Usuarios conectados",
       "moreConnectedUsers_one": "{{count}} usuario conectado más",
       "moreConnectedUsers_other": "{{count}} usuarios conectados más",
-      "guestWarning": "Estás editando como invitado",
       "delete": "Eliminar nota",
       "readonlyReason": {
         "connecting": "Conectando al servicio de colaboración…",
@@ -831,8 +854,22 @@
         "failed": "No se pudo firmar el PDF",
         "expired": "Este intento de firma ha caducado",
         "prepare-error": "No se pudo preparar la copia exacta del memo",
+        "pdf-certified-no-changes": "Este PDF está certificado para impedir cambios y no se puede firmar.",
+        "pdf-cosigning-not-available": "La cofirma de un documento ya firmado aún no está disponible.",
         "continue-error": "No se pudo iniciar la sesión de firma. Prepare una copia nueva e inténtelo de nuevo.",
         "return-error": "No se pudo cargar el resultado de la firma"
+      },
+      "document": {
+        "title": "Firmar documento",
+        "previewTitle": "Vista previa de firma del documento",
+        "editableTitle": "El documento sigue siendo editable",
+        "editableDescription": "La firma crea una copia PDF separada y no cambia quién puede editar el documento.",
+        "historyDescription": "Cada fila es una copia PDF firmada. El documento sigue siendo editable.",
+        "stage": {
+          "preparing": "Preparando la copia exacta del documento para firmar",
+          "pending": "La firma sigue en curso. Cierra este resultado y abre más tarde las copias firmadas del documento correspondiente para comprobar si hay una copia completada.",
+          "prepare-error": "No se pudo preparar la copia exacta del documento"
+        }
       }
     },
     "downloadPdf": {
@@ -885,7 +922,6 @@
       "connectedUsersLabel": "Usuarios conectados",
       "moreConnectedUsers_one": "{{count}} usuario conectado más",
       "moreConnectedUsers_other": "{{count}} usuarios conectados más",
-      "guestWarning": "Estás editando como invitado",
       "delete": "Eliminar documento",
       "readonlyReason": {
         "connecting": "Conectando con el servicio de colaboración…",
@@ -939,6 +975,8 @@
     "downloadVideo": "Descargar vídeo",
     "fullscreen": "Entrar en pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
     "emptyState": {
       "title": "Aún no hay imágenes",
       "action": "Añadir imágenes"
@@ -1005,6 +1043,7 @@
     "count": "{{count}} comentarios",
     "count_one": "1 comentario",
     "loading": "Cargando comentarios...",
+    "unavailable": "Los comentarios no están disponibles en este momento.",
     "empty": "Sin comentarios aún",
     "unknownUser": "Usuario desconocido",
     "signInToComment": "Inicia sesión para comentar, responder o reaccionar.",
@@ -1156,6 +1195,7 @@
       "actions": "Acciones para {{name}}",
       "viewProfile": "Ver perfil",
       "message": "Mensaje",
+      "messageUnavailable": "Todavía no está disponible si esta persona acepta mensajes.",
       "website": "Visitar el sitio web de {{name}} (se abre en una pestaña nueva)",
       "opensInNewTab": "se abre en una pestaña nueva",
       "joined": "Se unió a este espacio en {{date}}"
@@ -1380,6 +1420,8 @@
     },
     "singleTitle": "Respuesta de {{name}}",
     "loadFailed": "No se pudieron cargar las respuestas.",
+    "ownLoadFailed": "No se pudo cargar tu respuesta.",
+    "retry": "Reintentar",
     "exportCsv": "Exportar CSV",
     "exporting": "Exportando…",
     "exportFailed": "No se han podido exportar las respuestas. Inténtalo de nuevo.",

@@ -16,7 +16,7 @@ import { cn } from '@/crd/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/crd/primitives/avatar';
 import { Button } from '@/crd/primitives/button';
 import { MentionSuggestionItem } from './MentionSuggestionItem';
-import { countMentionsOf, MENTION_MARKUP, mapPlainIndexToMarkupIndex } from './mentionMarkup';
+import { countMentionsOf, MENTION_MARKUP, mapPlainIndexToMarkupIndex, mentionsAsPlainText } from './mentionMarkup';
 import type { CommentAuthor, ComposerAttachment, CrdMentionSearch, CrdMentionSuggestion } from './types';
 
 type CommentInputProps = {
@@ -30,6 +30,11 @@ type CommentInputProps = {
    */
   disabled?: boolean;
   maxLength?: number;
+  /**
+   * Text shown in the empty field, also its accessible name. Defaults to the
+   * comment wording; a surface that is not a comment thread (chat) passes its own.
+   */
+  placeholder?: string;
   /**
    * Controlled text. When provided, the consumer owns the value *and* the
    * clearing after a submit — the input no longer empties itself, so a send that
@@ -123,6 +128,10 @@ const mentionsInputStyle = {
     overflow: 'hidden',
   } satisfies CSSProperties,
   suggestions: {
+    // react-mentions' default for this wrapper is zIndex 1, so the `relative
+    // z-10` author links of a post and its comments would paint over the list
+    // and take its clicks. Stays below the site header (z-50).
+    zIndex: 30,
     list: {
       backgroundColor: 'transparent',
       listStyle: 'none',
@@ -133,14 +142,6 @@ const mentionsInputStyle = {
       padding: 0,
     } satisfies CSSProperties,
   },
-};
-
-// react-mentions' suggestions wrapper is only zIndex 1, so the `relative z-10`
-// links in a post and its comments would paint over the small-screen list and
-// take its taps. Stays below the site header (z-50).
-const smallScreenMentionsInputStyle = {
-  ...mentionsInputStyle,
-  suggestions: { ...mentionsInputStyle.suggestions, zIndex: 30 },
 };
 
 // `react-mentions` paints the styled mention chip in an overlay layer on top
@@ -161,6 +162,7 @@ export function CommentInput({
   onSubmit,
   disabled,
   maxLength = 2000,
+  placeholder,
   value,
   onValueChange,
   mentionSearch,
@@ -175,6 +177,7 @@ export function CommentInput({
   imagesOnly = false,
 }: CommentInputProps) {
   const { t } = useTranslation('crd-space');
+  const fieldLabel = placeholder ?? t('comments.addComment');
   const AttachIcon = imagesOnly ? ImagePlus : Paperclip;
   const ChipIcon = imagesOnly ? ImageIcon : Paperclip;
   const { isSmallScreen } = useScreenSize();
@@ -203,8 +206,9 @@ export function CommentInput({
     !disabled &&
     !(attachmentsEnabled && anyUploading) &&
     (trimmedContent.length > 0 || (attachmentsEnabled && attachments.length > 0));
-  const showCharCount = content.length >= Math.floor(maxLength * 0.8);
   const mentionsEnabled = Boolean(mentionSearch);
+  const characterCount = (mentionsEnabled ? mentionsAsPlainText(content) : content).length;
+  const showCharCount = characterCount >= Math.floor(maxLength * 0.8);
   // TEMP: VCs disabled (#10398) — ids of suggestions that cannot be picked; a change that adds one is rejected.
   const unavailableMentionIdsRef = useRef(new Set<string>());
   const addsUnavailableMention = (next: string) =>
@@ -323,7 +327,7 @@ export function CommentInput({
 
     const next = `${content.slice(0, start.markupIndex)}${insertion}${content.slice(end.markupIndex)}`;
 
-    if (next.length > maxLength) return;
+    if ((mentionsEnabled ? mentionsAsPlainText(next) : next).length > maxLength) return;
 
     setContent(next);
 
@@ -457,11 +461,11 @@ export function CommentInput({
                 onKeyDown={handleKeyDown}
                 aria-disabled={disabled || undefined}
                 maxLength={maxLength}
-                placeholder={t('comments.addComment')}
-                aria-label={t('comments.addComment')}
+                placeholder={fieldLabel}
+                aria-label={fieldLabel}
                 allowSpaceInQuery={true}
                 forceSuggestionsAboveCursor={true}
-                style={isSmallScreen ? smallScreenMentionsInputStyle : mentionsInputStyle}
+                style={mentionsInputStyle}
                 inputRef={(input: HTMLTextAreaElement | null) => {
                   textareaRef.current = input;
                 }}
@@ -471,7 +475,12 @@ export function CommentInput({
                   // fixed overlay just above the input, or just below it when
                   // there is too little room above, so it stays near the text
                   // the user is typing while still being fully tappable.
-                  let mobileStyle: CSSProperties | undefined;
+                  // On a wider screen react-mentions anchors the list at the caret, or, when it would
+                  // overflow the input, at the input's right edge. A list wider than a narrow input (the
+                  // chat panel's) then sticks out past its left edge, where the panel clips it, so it is
+                  // never wider than the input.
+                  const inputWidth = textareaRef.current?.offsetWidth;
+                  let listStyle: CSSProperties | undefined = inputWidth ? { maxWidth: `${inputWidth}px` } : undefined;
                   if (isSmallScreen) {
                     const input = textareaRef.current;
                     const inputRect = input?.getBoundingClientRect();
@@ -494,7 +503,7 @@ export function CommentInput({
                       listTop -
                       MOBILE_LIST_INPUT_GAP;
                     const opensAbove = roomAbove >= MOBILE_LIST_MIN_HEIGHT || roomAbove >= roomBelow;
-                    mobileStyle = {
+                    listStyle = {
                       position: 'fixed',
                       left: '0.5rem',
                       right: '0.5rem',
@@ -510,7 +519,7 @@ export function CommentInput({
                         'overflow-y-auto rounded-md border border-border bg-popover shadow-md',
                         !isSmallScreen && 'max-h-72 w-72 max-w-[calc(100vw-1rem)]'
                       )}
-                      style={mobileStyle}
+                      style={listStyle}
                     >
                       {children}
                     </div>
@@ -538,13 +547,13 @@ export function CommentInput({
               maxLength={maxLength}
               onChange={event => setContent(event.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={t('comments.addComment')}
+              placeholder={fieldLabel}
               className={cn(
                 'min-h-6 min-w-0 flex-1 resize-none bg-transparent px-1 py-1 text-body ios:text-base outline-hidden placeholder:text-muted-foreground',
                 disabled && 'opacity-50'
               )}
               rows={1}
-              aria-label={t('comments.addComment')}
+              aria-label={fieldLabel}
             />
           )}
 
@@ -615,7 +624,7 @@ export function CommentInput({
 
         {showCharCount && (
           <div className="mt-1 text-right text-caption text-muted-foreground">
-            {t('comments.charCount', { count: content.length, max: maxLength })}
+            {t('comments.charCount', { count: characterCount, max: maxLength })}
           </div>
         )}
 

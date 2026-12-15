@@ -66,7 +66,7 @@ export function ActivityFeed({
   const idPrefix = feedId ?? variant;
 
   const visibleItems = maxItems && maxItems > 0 ? items.slice(0, maxItems) : items;
-  const hasMoreInline = maxItems && maxItems > 0 && items.length > maxItems;
+  const hasMoreInline = hasMore || Boolean(maxItems && maxItems > 0 && items.length > maxItems);
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const lazyLoadEnabled = Boolean(onLoadMore) && Boolean(hasMore) && !loadingMore && !loading;
@@ -82,19 +82,20 @@ export function ActivityFeed({
     return () => observer.disconnect();
   }, [lazyLoadEnabled, onLoadMore]);
 
+  const container = cn(
+    'flex flex-col overflow-hidden',
+    !embedded && 'h-full rounded-lg border border-border bg-card p-4 shadow-sm',
+    className
+  );
+  const heading = title && (
+    <div className="mb-4 flex items-center justify-between shrink-0">
+      <h3 className="text-subsection-title">{title}</h3>
+    </div>
+  );
+
   return (
-    <div
-      className={cn(
-        'flex flex-col overflow-hidden',
-        !embedded && 'h-full rounded-lg border border-border bg-card p-4 shadow-sm',
-        className
-      )}
-    >
-      {title && (
-        <div className="mb-4 flex items-center justify-between shrink-0">
-          <h3 className="text-subsection-title">{title}</h3>
-        </div>
-      )}
+    <div className={container}>
+      {heading}
 
       {/* Filter row — render only when at least one filter has options. Dialog usage scoped
           to a single space passes no options and we hide the row entirely (avoiding the
@@ -170,7 +171,7 @@ export function ActivityFeed({
               </div>
             ))}
           </div>
-        ) : visibleItems.length === 0 ? (
+        ) : visibleItems.length === 0 && !hasMore ? (
           <output className="block py-8 text-center text-body text-muted-foreground">{t('activity.noActivity')}</output>
         ) : (
           <div className="space-y-0.5 overflow-hidden">
@@ -191,7 +192,7 @@ export function ActivityFeed({
         )}
       </div>
 
-      {onShowMore && hasMoreInline && visibleItems.length > 0 && (
+      {onShowMore && hasMoreInline && !loading && (
         <div className="mt-auto border-t border-border pt-4 shrink-0">
           <button
             type="button"

@@ -14,7 +14,8 @@
     "reconnecting": "Verbindung wird wiederhergestellt… Neue Nachrichten können verzögert ankommen."
   },
   "actions": {
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "close": "Schließen"
   },
   "newChat": {
     "title": "Neue Nachricht",
@@ -67,7 +68,10 @@
     "unpin": "Lösen",
     "pinned": "Angeheftet",
     "rowOptions": "Optionen für {{name}}",
-    "pinError": "Anheften konnte nicht aktualisiert werden. Bitte versuche es erneut."
+    "pinError": "Anheften konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link in die Zwischenablage kopiert",
+    "copyLinkError": "Link konnte nicht kopiert werden. Bitte versuche es erneut."
   },
   "guidance": {
     "beta": "Beta",
@@ -88,9 +92,21 @@
   "thread": {
     "back": "Zurück zu den Unterhaltungen",
     "loading": "Nachrichten werden geladen",
+    "loadingOlder": "Ältere Nachrichten werden geladen",
     "jumpToLatest": "Zu den neuesten Nachrichten",
     "addReaction": "Reaktion hinzufügen",
-    "options": "Chat-Optionen"
+    "options": "Chat-Optionen",
+    "messagePlaceholder": "Schreibe eine Nachricht…"
+  },
+  "reply": {
+    "action": "Antworten",
+    "replyingTo": "Antwort an {{name}}",
+    "you": "Du",
+    "cancel": "Antwort abbrechen",
+    "inReplyTo": "Als Antwort auf",
+    "missing": "Ursprüngliche Nachricht nicht verfügbar",
+    "loading": "Ursprüngliche Nachricht wird geladen…",
+    "attachment": "Anhang"
   },
   "sendConfirmation": {
     "title": "Nachricht gesendet",
@@ -122,6 +138,7 @@
     "joinVideo": "Mit Video beitreten",
     "joinAudio": "Nur mit Audio beitreten",
     "joinedOnThisDevice": "Auf diesem Gerät bereits beigetreten",
+    "webRtcUnavailable": "Anrufe benötigen WebRTC, das in diesem Browser nicht verfügbar ist. Prüfen Sie die Datenschutzeinstellungen und Erweiterungen Ihres Browsers oder verwenden Sie einen anderen Browser.",
     "banner": {
       "inProgress": "Anruf läuft",
       "participantsTwo": "{{first}} und {{second}}",
@@ -131,8 +148,6 @@
       "answer": "Annehmen",
       "decline": "Anruf ablehnen"
     },
-    "preparing": "Anruf wird vorbereitet… Er startet gleich.",
-    "dropped": "Der Anruf konnte nicht gestartet werden. Bitte versuche es erneut.",
     "overlayLabel": "Anruf",
     "close": "Anruf schließen",
     "license": "Open-Source-Lizenz",
@@ -170,7 +185,10 @@
     "edit": "Deinen Status bearbeiten: {{status}}",
     "save": "Status speichern",
     "clear": "Status löschen",
-    "hint": "Personen, mit denen du chattest, sehen ihn an deinem Avatar.",
-    "saveError": "Dein Status konnte nicht gespeichert werden. Bitte versuche es erneut."
+    "saveError": "Dein Status konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "showOnline": "Anzeigen, wenn du online bist",
+    "showOnlineOn": "An: Personen, mit denen du chattest, sehen, wann du online bist, und deinen Status.",
+    "showOnlineOff": "Aus: Andere sehen weder, dass du online bist, noch deinen Status, und du siehst ihren nicht.",
+    "showOnlineSaveError": "Deine Online-Einstellung konnte nicht gespeichert werden. Bitte versuche es erneut."
   }
 }

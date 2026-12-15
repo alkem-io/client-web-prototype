@@ -104,6 +104,46 @@ describe('TwoStepVerificationSection — last-factor warning', () => {
   });
 });
 
+describe('TwoStepVerificationSection — the last authenticator or key takes the recovery codes along', () => {
+  const lastFactor: Partial<TwoStepVerificationSectionProps> = {
+    authenticator: { kind: 'enrolled' },
+    recoveryCodes: { kind: 'confirmed' },
+    removesRecoveryCodesWithFactor: true,
+  };
+
+  it('says the codes are removed too when removing the authenticator', async () => {
+    renderSection(lastFactor);
+    await userEvent.click(screen.getByRole('button', { name: 'user.security.twoStep.remove' }));
+
+    expect(
+      await screen.findByText(/authenticator\.removeDescription.*user\.security\.twoStep\.recoveryCodesRemovedToo/)
+    ).toBeInTheDocument();
+  });
+
+  it('says the codes are removed too when removing the security key', async () => {
+    renderSection({
+      ...lastFactor,
+      authenticator: { kind: 'unavailable' },
+      securityKeys: { keys: [{ id: 'key-1', name: 'Blue key' }] },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'user.security.twoStep.securityKeys.removeNamed' }));
+
+    expect(
+      await screen.findByText(/securityKeys\.removeDescription.*user\.security\.twoStep\.recoveryCodesRemovedToo/)
+    ).toBeInTheDocument();
+  });
+
+  it('warns on the factor removal only: removing the codes alone leaves the factor', async () => {
+    renderSection({ ...lastFactor, warnOnLastFactor: true });
+    await userEvent.click(screen.getByRole('button', { name: 'user.security.twoStep.remove' }));
+    expect(await screen.findByText(/recoveryCodesRemovedToo.*lastFactorWarning/)).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(screen.getByRole('button', { name: 'user.security.twoStep.recoveryCodes.remove' }));
+    expect(await screen.findByText('user.security.twoStep.recoveryCodes.removeDescription')).toBeInTheDocument();
+  });
+});
+
 describe('TwoStepVerificationSection — recovery codes', () => {
   it('none: offers Generate', async () => {
     const { callbacks } = renderSection({ recoveryCodes: { kind: 'none' } });
@@ -287,15 +327,14 @@ describe('TwoStepVerificationSection — security keys', () => {
 });
 
 describe('TwoStepVerificationSection — second way', () => {
-  it.each([
-    'needed',
-    'added',
-    'suggested',
-  ] as const)('shows the %s notice about a second way to pass the second step', notice => {
-    renderSection({ authenticator: { kind: 'enrolled' }, recoveryCodes: { kind: 'none' }, secondWayNotice: notice });
+  it.each(['needed', 'added', 'suggested'] as const)(
+    'shows the %s notice about a second way to pass the second step',
+    notice => {
+      renderSection({ authenticator: { kind: 'enrolled' }, recoveryCodes: { kind: 'none' }, secondWayNotice: notice });
 
-    expect(screen.getByText(`user.security.twoStep.secondWay.${notice}`)).toBeInTheDocument();
-  });
+      expect(screen.getByText(`user.security.twoStep.secondWay.${notice}`)).toBeInTheDocument();
+    }
+  );
 
   it('shows no such notice unless asked', () => {
     renderSection({ authenticator: { kind: 'enrolled' }, recoveryCodes: { kind: 'none' } });

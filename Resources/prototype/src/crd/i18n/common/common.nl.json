@@ -8,12 +8,16 @@
       "MESSAGING_NOT_ENABLED": "Deze gebruiker heeft direct berichten uitgeschakeld. Je kunt hen op dit moment geen bericht sturen.",
       "NOT_SUPPORTED": "Niet ondersteund: {{message}}",
       "OPERATION_NOT_ALLOWED": "{{message}}",
+      "ORGANIZATION_ADMIN_LIMIT_REACHED": "Een organisatie kan maximaal 6 beheerders hebben",
+      "ORGANIZATION_OWNER_LIMIT_REACHED": "Een organisatie kan maximaal 3 eigenaren hebben",
+      "ORGANIZATION_OWNER_REQUIRED": "Een organisatie moet minstens één eigenaar behouden",
       "UNSPECIFIED": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
       "generic": "Er is een fout opgetreden",
       "generic-with-code": "Er is een fout opgetreden met code {{code}}",
       "network": {
         "session_store_unavailable": "De dienst is tijdelijk niet beschikbaar. Probeer het over een moment opnieuw.",
-        "generic": "Er is een verbindingsprobleem opgetreden. Controleer je verbinding en probeer het opnieuw."
+        "generic": "Er is een verbindingsprobleem opgetreden. Controleer je verbinding en probeer het opnieuw.",
+        "retry": "Opnieuw proberen"
       },
       "support": {
         "emailBody": "Hallo,\n\nIk ben een fout tegengekomen tijdens het gebruik van Alkemio.\n\nError Code: {{code}}\n\nHelp me dit probleem op te lossen.\n\nBedankt.",
@@ -65,6 +69,7 @@
           "messageSendLimitReached": "Je kunt maximaal 20 berichten per uur versturen. Je kunt later weer berichten versturen.",
           "noAgentForUser": "Geen agent voor gebruiker.",
           "notEnabled": "Functionaliteit niet ingeschakeld.",
+          "notAvailableYet": "Deze actie is nog niet beschikbaar.",
           "operationNotAllowed": "Handeling niet toegestaan.",
           "roleLimitsViolated": "Rol limieten overschreden.",
           "roleSetAlreadyMember": "You're already a member of this space.",
@@ -99,6 +104,7 @@
         "validation": {
           "badUserInput": "{{message}}",
           "entityNotInitialized": "Entiteit niet geïnitialiseerd.",
+          "fileTooLarge": "Het bestand is te groot.",
           "formatNotSupported": "Format niet ondersteund.",
           "forumDiscussionCategory": "Ongeldige discussiecategorie.",
           "groupNotInitialized": "Groep niet geïnitialiseerd.",
@@ -106,9 +112,11 @@
           "invalidStateTransition": "Ongeldige statusovergang.",
           "invalidTemplateType": "Ongeldig templatetype.",
           "invalidUuid": "Ongeldig Identifier-formaat.",
+          "mimeNotAllowed": "Dit bestandstype is hier niet toegestaan.",
           "notSupported": "Handeling niet ondersteund.",
           "paginationOutOfBound": "Paginering invoer buiten bereik.",
           "paginationParamNotFound": "Paginering parameter niet gevonden.",
+          "quotaExceeded": "Er is niet genoeg opslagruimte meer voor dit bestand.",
           "relationNotLoaded": "Relatie niet geladen."
         }
       }
@@ -217,11 +225,6 @@
         "editsNotSaved": "Je recente wijzigingen konden niet worden opgeslagen en zijn verloren gegaan. De samenwerking is gestopt.",
         "serverShutdown": "De samenwerkingsserver wordt opnieuw opgestart — opnieuw verbinden…",
         "updateRejected": "Je laatste wijziging kon niet worden opgeslagen. Probeer het opnieuw."
-      },
-      "export": {
-        "title": "Opslaan in Alkemio",
-        "description": "Sla de scène op in Alkemio en deel deze met anderen.",
-        "save": "Opslaan in Alkemio"
       }
     },
     "memo": {
@@ -696,9 +699,11 @@
       },
       "detailedDescription": {
         "parentLink": " in <parentlink><parenticon /> {{spaceDisplayName}}</parentlink>"
-      }
+      },
+      "formerMember": "Voormalig lid"
     },
     "application-button": {
+      "joinPreviewUnavailable": "De Spaces waarvan je lid zou worden, konden niet worden geladen. Probeer het opnieuw.",
       "acceptInvitation": {
         "full": "Je bent uitgenodigd om $t(common.member) te worden van deze $t(common.space). Klik hier om te accepteren",
         "short": "Uitnodiging accepteren"
@@ -736,6 +741,7 @@
       "goToSpace": "Ga naar $t(common.space)",
       "goToSubspace": "Ga naar $t(common.subspace)",
       "join": "Word lid",
+      "joinSpacesPreview": "Je wordt lid van deze Spaces.",
       "joinSpaceFirst": {
         "full": "Om $t(common.member) van deze $t(common.subspace) te worden, word je eerst $t(common.member) van de bovenliggende $t(common.space)",
         "short": "Wordt eerst $t(common.member) van de bovenliggende $t(common.space)"
@@ -768,6 +774,60 @@
         "space": "Space meldingen"
       },
       "type": {
+        "NATIVE_COMMENT_REPLY": {
+          "subject": "{{triggeredByName}} heeft op je reactie geantwoord."
+        },
+        "NATIVE_DIRECT_MESSAGE": {
+          "subject": "{{triggeredByName}} heeft je een DM gestuurd"
+        },
+        "NATIVE_GROUP_MESSAGE": {
+          "subject": "{{triggeredByName}} stuurde een bericht in de groepschat"
+        },
+        "NATIVE_FORUM_DISCUSSION": {
+          "subject": "{{triggeredByName}} is de forumdiscussie ‘{{discussionName}}’ gestart."
+        },
+        "NATIVE_MENTION": {
+          "subject": "{{triggeredByName}} heeft je genoemd."
+        },
+        "NATIVE_ORGANIZATION_MENTION": {
+          "subject": "{{triggeredByName}} heeft je organisatie genoemd."
+        },
+        "NATIVE_REACTION": {
+          "subject": "{{triggeredByName}} heeft op je post gereageerd."
+        },
+        "NATIVE_SPACE_CREATED": {
+          "subject": "{{triggeredByName}} heeft de Space ‘{{spaceName}}’ gemaakt."
+        },
+        "NATIVE_GLOBAL_ROLE_CHANGED": {
+          "subject": "{{triggeredByName}} heeft een rol van {{userName}} gewijzigd."
+        },
+        "NATIVE_ASSOCIATE_INVITATION_RESPONSE": {
+          "subject": "{{triggeredByName}} heeft geantwoord op de uitnodiging om zich bij {{organizationName}} aan te sluiten."
+        },
+        "NATIVE_SPACE_INVITATION_RESPONSE": {
+          "subject": "{{userName}} heeft geantwoord op de uitnodiging om lid te worden van {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_COMMENT": {
+          "subject": "{{triggeredByName}} heeft gereageerd op een evenement in de agenda van {{spaceName}}."
+        },
+        "NATIVE_ORGANIZATION_SPACE_INVITATION": {
+          "subject": "Er is nieuws over de uitnodiging aan {{organizationName}} om lid te worden van {{spaceName}}."
+        },
+        "NATIVE_CALENDAR_EVENT": {
+          "subject": "{{triggeredByName}} heeft een evenement toegevoegd aan de agenda van {{spaceName}}."
+        },
+        "NATIVE_TEMPLATE_DEFAULTS_CLEARED": {
+          "subject": "De standaardtemplates zijn gewist."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECIDED": {
+          "subject": "Er is een besluit genomen over je aanvraag om je bij {{organizationName}} aan te sluiten."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_ACCEPTED": {
+          "subject": "Je aanvraag om je bij {{organizationName}} aan te sluiten is geaccepteerd."
+        },
+        "NATIVE_ASSOCIATE_APPLICATION_DECLINED": {
+          "subject": "Je aanvraag om je bij {{organizationName}} aan te sluiten is afgewezen."
+        },
         "ORGANIZATION_ADMIN_MENTIONED": {
           "description": "{{message}}",
           "subject": "{{triggeredByName}} heeft je $t(common.organization) genoemd in {{spaceName}}"
@@ -1057,9 +1117,12 @@
   },
   "delete": "Verwijderen",
   "downNoticeBanner": {
-    "a11yLabel": "Melding over gepland onderhoud",
+    "a11yLabel": "Melding over de platformstatus",
     "dismiss": "Melding sluiten",
-    "message": "Gepland onderhoud vrijdag 31 juli, 21:00 CEST. Het platform kan korte tijd onbereikbaar zijn."
+    "incident": "Lopende storing: {{name}}",
+    "maintenanceInProgress": "Onderhoud bezig: {{name}}",
+    "maintenanceScheduled": "Gepland onderhoud op {{date}}: {{name}}",
+    "viewStatus": "Status bekijken"
   },
   "edit": "Bewerken",
   "error": "Fout",
@@ -1076,13 +1139,10 @@
       "alphaNumeric": "{{field}} kan alleen bestaan uit kleine letters, nummers of koppeltekens",
       "field": "Veld",
       "fieldNotPresent": "{{fieldName}} is niet aanwezig",
-      "invalidEmail": "Ongeldig e-mailadres",
-      "invalidUrl": "Ongeldige URL",
       "maxLength": "Limiet van {{max}} karakters overschreden",
       "minLength": "{{field}} moet tenminste {{min}} karakters lang zijn",
       "nonBlank": "{{field}} kan niet slechts uit spaties bestaan",
-      "required": "Dit veld is vereist!",
-      "reservedTopLevelRoute": "Deze URL is gereserveerd voor het platform. Kies alstublieft een andere."
+      "required": "Dit veld is vereist!"
     }
   },
   "fullscreen": "Volledig scherm in-/uitschakelen",
@@ -1131,6 +1191,7 @@
       "claim-missing": "Je hebt je Cleverbase identiteit nog niet geverifieerd. Controleer je identiteit en probeer het opnieuw of probeer een andere registratiemethode.",
       "invalid-credentials": "Het ingevoerde e-mailadres of wachtwoord is ongeldig. Controleer je gegevens en probeer het opnieuw. Probeer je je in plaats daarvan aan te melden? Je kunt dit doen door op de link hierboven te klikken.",
       "login-flow-account-exists": "Dit e-mailadres is al verbonden met een $t(common.account). Als je je eerder hebt aangemeld via LinkedIn, GitHub of Microsoft, gebruik dan die inlogmethode. Anders kun je ook je wachtwoord herstellen.",
+      "min-length": "Voer minstens {{min_length}} tekens in.",
       "oidc-account-linking-conflict": "Je probeerde door te gaan met {{provider}}, maar er bestaat al een account met dat e-mailadres. Log hieronder in op dat account om te bevestigen dat jij het bent - {{provider}} wordt dan aan dat account gekoppeld en je kunt voortaan op beide manieren inloggen.",
       "pick-password": "Kies een wachtwoord voor je $t(common.account)",
       "property-missing": "{{field}} is vereist.",
@@ -1149,7 +1210,6 @@
     "en": "English",
     "es": "Español",
     "fr": "Français",
-    "inContextTool": "In context vertaling",
     "nl": "Nederlands",
     "pt": "Português (Brasil)",
     "ua": "Українська"
@@ -1363,6 +1423,9 @@
             "committed": "Committed",
             "driftDetected": "Drift detected",
             "driftResolutionFailed": "Drift resolution failed",
+            "requested": "Aangevraagd",
+            "pending": "In afwachting",
+            "failed": "Mislukt",
             "driftResolved": "Drift resolved",
             "globalAdminNotificationFailed": "Committed — admin notification not sent",
             "newAddressNotificationFailed": "Committed — new-address notification not sent",
@@ -1374,7 +1437,8 @@
             "spaceAdminNotificationFailed": "Committed — space admin notification not sent",
             "unknown": "Unknown outcome"
           },
-          "success": "Login email changed to {{email}}. The user has been notified by email."
+          "success": "Login email changed to {{email}}. The user has been notified by email.",
+          "pending": "De wijziging is in afwachting totdat de identiteitsprovider deze bevestigt."
         },
         "notifications": {
           "user-removed": "Gebruiker succesvol verwijderd."
@@ -1421,7 +1485,12 @@
       "fullName": "$t(common.templateLibrary)"
     },
     "logout": {
-      "loading": "Uitloggen ..."
+      "loading": "Uitloggen ...",
+      "unavailable": "Afmelden kon niet worden voltooid. Probeer het opnieuw.",
+      "unknown": "Afmelden kon niet worden bevestigd. De sessie bij de identiteitsprovider is mogelijk nog actief.",
+      "cleanupUnavailable": "Je bent afgemeld, maar lokale gegevens konden niet worden gewist. Probeer het opnieuw.",
+      "pushCleanupUnavailable": "Je bent afgemeld, maar het opruimen van meldingen op dit apparaat is niet voltooid.",
+      "continue": "Doorgaan"
     },
     "recovery": {
       "cooldown": {
@@ -1635,6 +1704,19 @@
     "learnMore": "Meer informatie",
     "contactSupport": "Contact opnemen met support",
     "mentionUnavailable": "Tijdelijk niet beschikbaar"
+  },
+  "fileSelection": {
+    "uploading": "Uploaden…",
+    "notAdded_one": "{{count}} bestand is niet toegevoegd",
+    "notAdded_other": "{{count}} bestanden zijn niet toegevoegd",
+    "reason": {
+      "limit": "er zijn meer dan 25 bestanden geselecteerd",
+      "type": "dit bestandstype wordt niet geaccepteerd",
+      "size": "groter dan {{maxMb}} MB",
+      "failed": "het uploaden is mislukt"
+    },
+    "dismiss": "Sluiten",
+    "saveBlocked": "Wacht tot de bestanden klaar zijn met uploaden"
   },
   "appDownload": {
     "failed": "Het bestand kon niet worden gedownload."

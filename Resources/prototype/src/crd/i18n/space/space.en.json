@@ -1,4 +1,13 @@
 {
+  "spaceDeletion": {
+    "checking": "Checking whether this space can be deleted…",
+    "unavailable": "Could not check whether this space can be deleted. Close the dialog and try again.",
+    "children": "Subspaces that must be deleted or moved first",
+    "knowledgeUsers": "Virtual contributors who will be deactivated with their data retained",
+    "knowledgeBlockers": "Virtual contributors using this space as their only knowledge source",
+    "other": "Other deletion blockers",
+    "denied": "You cannot deactivate this contributor"
+  },
   "common": {
     "Callout": "Post",
     "callout": "Post",
@@ -13,7 +22,9 @@
     "dashboard": "Dashboard",
     "community": "Community",
     "subspaces": "Subspaces",
-    "knowledgeBase": "Knowledge Base"
+    "knowledgeBase": "Knowledge Base",
+    "unavailable": "This content is not available yet.",
+    "unavailableRf3": "This content is not available yet. (WP-RF3)"
   },
   "visibility": {
     "archived": "This Space is archived and is read-only.",
@@ -25,12 +36,14 @@
     "searchPlaceholder": "Search posts...",
     "searchLabel": "Search posts",
     "noResults": "No matches",
+    "tagsUnavailable": "Tags are not available yet.",
     "search": {
       "emptyTitle": "No matches",
       "emptyDescription": "No content in this section matches your search.",
       "errorTitle": "Search is unavailable",
       "errorDescription": "Something went wrong while searching. Please try again.",
       "retry": "Try again",
+      "notAvailable": "Search is not available yet.",
       "loadingLabel": "Loading search results",
       "appendingLabel": "Loading more results",
       "tagLabel_one": "tag",
@@ -262,6 +275,7 @@
     "documentReplaceConfirm": "Replace file",
     "documentReplaceErrorSameType": "The replacement must be the same kind of document as the current one: {{type}} ({{ext}}).",
     "documentReplaceSuccess": "File replaced.",
+    "documentReplaceLocked": "This document is currently being edited. Please try again once no one is editing.",
     "documentReplaceError": "Couldn't replace the file. Please try again.",
     "addLinkOrFile": "Add link or file",
     "createLink": "Add links or attach documents",
@@ -270,6 +284,8 @@
     "linkCreate": "Add",
     "linkAddAnother": "Add another link",
     "linkRemoveRow": "Remove this link",
+    "linksCreateFailed_one": "{{count}} of {{total}} links could not be added.",
+    "linksCreateFailed_other": "{{count}} of {{total}} links could not be added.",
     "linkDefaultName": "New link",
     "linkDefaultNameNumbered": "New link ({{count}})",
     "linkCancelConfirmTitle": "Discard your changes?",
@@ -314,7 +330,9 @@
     "contributors": "Contributors",
     "subspaces": "Subspaces",
     "spacesHidden": "Some spaces in this overview are not shown because you don't have access to them.",
-    "form": "Form"
+    "form": "Form",
+    "documentImportFailed": "This document could not be imported.",
+    "documentImporting": "Importing…"
   },
   "contribution": {
     "edit": "Edit",
@@ -374,6 +392,8 @@
     "empty": {
       "title": "No subspaces found",
       "description": "No subspaces match your current search or filter.",
+      "noneTitle": "No subspaces yet",
+      "noneDescription": "There are no subspaces to show here yet.",
       "clearFilters": "Clear filters"
     },
     "expandedCard": {
@@ -559,6 +579,7 @@
     "maxMarkdown": "Must be {{count}} characters or fewer",
     "minPollOptions": "At least {{count}} options are required",
     "maxPollOptions": "At most {{count}} options are allowed",
+    "taskBoardFraming": "A task board cannot be combined with content added to the post. Remove the added content or choose a different response type.",
     "pollOptionRequired": "Option text is required",
     "referenceTitleRequired": "Title is required when a URL is provided",
     "linkRowTitleRequired": "Title is required when a URL is provided",
@@ -581,6 +602,7 @@
     "notifyMembers": "Notify space members",
     "titleRequiredHint": "Add a title to your $t(common.callout) to continue",
     "descriptionTooLongHint": "Shorten the description to continue — it is over the length limit",
+    "filesUploadingHint": "Wait for the files to finish uploading to continue",
     "saveDraft": "Save Draft",
     "save": "Save",
     "publish": "Post",
@@ -716,6 +738,7 @@
     "contributions": "Contributions"
   },
   "memo": {
+    "previewRefreshFailed": "The memo was saved. Its preview could not be refreshed.",
     "close": "Close",
     "stubDialog": {
       "message": "Memo editor coming soon — showing plain-text preview."
@@ -727,6 +750,7 @@
       "cancel": "Cancel edit"
     },
     "footer": {
+      "ownerNotAvailable": "not available yet",
       "connected": "Connected",
       "connecting": "Connecting…",
       "disconnected": "Disconnected",
@@ -740,7 +764,6 @@
       "connectedUsersLabel": "Connected users",
       "moreConnectedUsers_one": "{{count}} more connected user",
       "moreConnectedUsers_other": "{{count}} more connected users",
-      "guestWarning": "You are editing as a guest",
       "delete": "Delete memo",
       "readonlyReason": {
         "connecting": "Connecting to the collaboration service…",
@@ -831,8 +854,22 @@
         "failed": "The PDF could not be signed",
         "expired": "This signing attempt expired",
         "prepare-error": "The exact memo copy could not be prepared",
+        "pdf-certified-no-changes": "This PDF is certified to disallow changes and cannot be signed.",
+        "pdf-cosigning-not-available": "Co-signing an already signed document is not available yet.",
         "continue-error": "The signing session could not be started. Prepare a fresh copy and try again.",
         "return-error": "The signing result could not be loaded"
+      },
+      "document": {
+        "title": "Sign document",
+        "previewTitle": "Document signing preview",
+        "editableTitle": "The document remains editable",
+        "editableDescription": "Signing creates a separate PDF copy and does not change who can edit the document.",
+        "historyDescription": "Each row is a signed PDF copy. The document remains editable.",
+        "stage": {
+          "preparing": "Preparing the exact document copy for signing",
+          "pending": "Signing is still in progress. Close this result, then open the relevant document's signed copies later to check for a completed copy.",
+          "prepare-error": "The exact document copy could not be prepared"
+        }
       }
     },
     "downloadPdf": {
@@ -877,7 +914,6 @@
       "connectedUsersLabel": "Connected users",
       "moreConnectedUsers_one": "{{count}} more connected user",
       "moreConnectedUsers_other": "{{count}} more connected users",
-      "guestWarning": "You are editing as a guest",
       "delete": "Delete document",
       "readonlyReason": {
         "connecting": "Connecting to the collaboration service…",
@@ -939,6 +975,8 @@
     "downloadVideo": "Download video",
     "fullscreen": "Enter fullscreen",
     "exitFullscreen": "Exit fullscreen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
     "emptyState": {
       "title": "No images yet",
       "action": "Add images"
@@ -1005,6 +1043,7 @@
     "count": "{{count}} comments",
     "count_one": "1 comment",
     "loading": "Loading comments...",
+    "unavailable": "Comments are unavailable right now.",
     "empty": "No comments yet",
     "unknownUser": "Unknown user",
     "signInToComment": "Sign in to comment, reply or react.",
@@ -1156,6 +1195,7 @@
       "actions": "Actions for {{name}}",
       "viewProfile": "View Profile",
       "message": "Message",
+      "messageUnavailable": "Whether this person accepts messages is not available yet.",
       "website": "Visit the website of {{name}} (opens in a new tab)",
       "opensInNewTab": "opens in a new tab",
       "joined": "Joined this space {{date}}"
@@ -1380,6 +1420,8 @@
     },
     "singleTitle": "Response from {{name}}",
     "loadFailed": "The responses could not be loaded.",
+    "ownLoadFailed": "Your response could not be loaded.",
+    "retry": "Try again",
     "exportCsv": "Export CSV",
     "exporting": "Exporting…",
     "exportFailed": "The responses could not be exported. Please try again.",

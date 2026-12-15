@@ -131,7 +131,8 @@
         "phone": {
           "label": "Téléphone",
           "hint": "Optionnel. Nous ne le partagerons jamais.",
-          "invalidFormat": "Format de numéro de téléphone non pris en charge"
+          "invalidFormat": "Format de numéro de téléphone non pris en charge",
+          "unavailable": "Votre numéro de téléphone n'est pas encore disponible."
         }
       },
       "aboutYou": {
@@ -218,6 +219,10 @@
         "member": "Membre"
       },
       "leave": {
+        "stepDown": "Quitter le rôle",
+        "stepDownAria": "Quitter un rôle dans {{name}}",
+        "roleDescription": "Voulez-vous quitter le rôle {{role}} dans {{spaceName}} ?",
+        "roleSuccess": "Rôle retiré.",
         "button": "Quitter",
         "buttonAria": "Quitter {{name}}",
         "dialogTitle": "Quitter cette adhésion ?",
@@ -391,7 +396,7 @@
       "deleteAccount": {
         "title": "Supprimer le compte",
         "description": "Supprimez définitivement votre compte Alkemio.",
-        "cardBody": "La suppression de votre compte est immédiate et définitive. Votre profil, vos paramètres, vos fichiers téléversés et vos identifiants de connexion sont supprimés, et cette action est irréversible.",
+        "cardBody": "Vos identifiants de connexion et vos données personnelles seront définitivement supprimés. L’identifiant de votre compte restera dans les historiques.",
         "trigger": "Supprimer le compte",
         "preflightError": "Impossible de vérifier si votre compte peut être supprimé - réessayez.",
         "reauthFailed": "Impossible d'actualiser votre session. Déconnectez-vous puis reconnectez-vous, et réessayez ensuite.",
@@ -460,6 +465,7 @@
           "shownOnce": "Conservez ces codes en lieu sûr dès maintenant. Ils ne seront plus affichés.",
           "title": "Codes de récupération"
         },
+        "recoveryCodesRemovedToo": "Vos codes de récupération seront également supprimés, car ils ne peuvent pas être votre seule deuxième étape.",
         "remove": "Supprimer",
         "secondWay": {
           "added": "Votre second moyen de passer la deuxième étape est configuré. Reconnectez-vous pour qu'il soit pris en compte.",
@@ -691,6 +697,9 @@
       }
     }
   },
+  "membershipInvitation": {
+    "spacesToJoin": "L’acceptation entraîne l’adhésion à :"
+  },
   "org": {
     "profile": {
       "identity": {
@@ -893,7 +902,6 @@
       "role": "Rôle",
       "roleMember": "Membre",
       "roleMemberLead": "Membre + Lead",
-      "spacesToJoin": "L'acceptation entraîne l'adhésion à : {{spaces}}",
       "accept": "Accepter",
       "decline": "Refuser",
       "acceptConfirmTitle": "Accepter cette invitation ?",
@@ -1081,7 +1089,8 @@
       "declineLabel": "Refuser",
       "acceptInvitationConfirmTitle": "Accepter l'invitation ?",
       "acceptInvitationConfirmBody": "Accepter l'invitation à rejoindre {{name}} ?",
-      "acceptInvitationConfirmAction": "Accepter"
+      "acceptInvitationConfirmAction": "Accepter",
+      "invitationNoLongerAvailable": "Cette invitation n’est plus disponible."
     },
     "visibility": {
       "title": "Visibilité",

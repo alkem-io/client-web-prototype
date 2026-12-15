@@ -131,7 +131,8 @@
         "phone": {
           "label": "Telefoon",
           "hint": "Optioneel. We delen dit nooit.",
-          "invalidFormat": "Telefoonnummer heeft geen ondersteunde indeling"
+          "invalidFormat": "Telefoonnummer heeft geen ondersteunde indeling",
+          "unavailable": "Je telefoonnummer is nog niet beschikbaar."
         }
       },
       "aboutYou": {
@@ -218,6 +219,10 @@
         "member": "Lid"
       },
       "leave": {
+        "stepDown": "Rol neerleggen",
+        "stepDownAria": "Een rol neerleggen in {{name}}",
+        "roleDescription": "Wil je de rol {{role}} neerleggen bij {{spaceName}}?",
+        "roleSuccess": "Rol verwijderd.",
         "button": "Verlaten",
         "buttonAria": "{{name}} verlaten",
         "dialogTitle": "Dit lidmaatschap verlaten?",
@@ -391,7 +396,7 @@
       "deleteAccount": {
         "title": "Account verwijderen",
         "description": "Verwijder je Alkemio-account permanent.",
-        "cardBody": "Het verwijderen van je account is onmiddellijk en permanent. Je profiel, instellingen, geüploade bestanden en inloggegevens worden verwijderd, en dit kan niet ongedaan worden gemaakt.",
+        "cardBody": "Je inloggegevens en persoonsgegevens worden definitief verwijderd. Je account-ID blijft in historische gegevens bewaard.",
         "trigger": "Account verwijderen",
         "preflightError": "Kon niet controleren of je account verwijderd kan worden - probeer het opnieuw.",
         "reauthFailed": "Je sessie kon niet worden vernieuwd. Log uit en weer in, en probeer het daarna opnieuw.",
@@ -460,6 +465,7 @@
           "shownOnce": "Bewaar deze codes nu op een veilige plek. Ze worden niet opnieuw getoond.",
           "title": "Herstelcodes"
         },
+        "recoveryCodesRemovedToo": "Je herstelcodes worden ook verwijderd, omdat ze niet je enige tweede stap kunnen zijn.",
         "remove": "Verwijderen",
         "secondWay": {
           "added": "Je tweede manier om de tweede stap te doorlopen is ingesteld. Log opnieuw in zodat die meetelt.",
@@ -691,6 +697,9 @@
       }
     }
   },
+  "membershipInvitation": {
+    "spacesToJoin": "Spaces om lid van te worden:"
+  },
   "org": {
     "profile": {
       "identity": {
@@ -893,7 +902,6 @@
       "role": "Rol",
       "roleMember": "Lid",
       "roleMemberLead": "Lid + Lead",
-      "spacesToJoin": "Bij acceptatie wordt de organisatie lid van: {{spaces}}",
       "accept": "Accepteren",
       "decline": "Afwijzen",
       "acceptConfirmTitle": "Deze uitnodiging accepteren?",
@@ -1081,7 +1089,8 @@
       "declineLabel": "Afwijzen",
       "acceptInvitationConfirmTitle": "Uitnodiging accepteren?",
       "acceptInvitationConfirmBody": "De uitnodiging om {{name}} bij te wonen accepteren?",
-      "acceptInvitationConfirmAction": "Accepteren"
+      "acceptInvitationConfirmAction": "Accepteren",
+      "invitationNoLongerAvailable": "Deze uitnodiging is niet meer beschikbaar."
     },
     "visibility": {
       "title": "Zichtbaarheid",

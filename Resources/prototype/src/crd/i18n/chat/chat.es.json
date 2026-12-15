@@ -14,7 +14,8 @@
     "reconnecting": "Reconectando… Los mensajes nuevos pueden retrasarse."
   },
   "actions": {
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "close": "Cerrar"
   },
   "newChat": {
     "title": "Nuevo mensaje",
@@ -67,7 +68,10 @@
     "unpin": "Desfijar",
     "pinned": "Fijada",
     "rowOptions": "Opciones de {{name}}",
-    "pinError": "No se pudo actualizar la fijación. Inténtalo de nuevo."
+    "pinError": "No se pudo actualizar la fijación. Inténtalo de nuevo.",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado al portapapeles",
+    "copyLinkError": "No se pudo copiar el enlace. Inténtalo de nuevo."
   },
   "guidance": {
     "beta": "Beta",
@@ -88,9 +92,21 @@
   "thread": {
     "back": "Volver a las conversaciones",
     "loading": "Cargando mensajes",
+    "loadingOlder": "Cargando mensajes anteriores",
     "jumpToLatest": "Ir a los mensajes más recientes",
     "addReaction": "Añadir reacción",
-    "options": "Opciones del chat"
+    "options": "Opciones del chat",
+    "messagePlaceholder": "Escribe un mensaje…"
+  },
+  "reply": {
+    "action": "Responder",
+    "replyingTo": "Respondiendo a {{name}}",
+    "you": "Tú",
+    "cancel": "Cancelar respuesta",
+    "inReplyTo": "En respuesta a",
+    "missing": "Mensaje original no disponible",
+    "loading": "Cargando el mensaje original…",
+    "attachment": "Archivo adjunto"
   },
   "sendConfirmation": {
     "title": "Mensaje enviado",
@@ -122,6 +138,7 @@
     "joinVideo": "Unirse con vídeo",
     "joinAudio": "Unirse solo con audio",
     "joinedOnThisDevice": "Ya te has unido desde este dispositivo",
+    "webRtcUnavailable": "Las llamadas necesitan WebRTC, que no está disponible en este navegador. Revisa la configuración de privacidad y las extensiones de tu navegador, o usa otro navegador.",
     "banner": {
       "inProgress": "Llamada en curso",
       "participantsTwo": "{{first}} y {{second}}",
@@ -131,8 +148,6 @@
       "answer": "Responder",
       "decline": "Rechazar llamada"
     },
-    "preparing": "Preparando la llamada… Empezará en un momento.",
-    "dropped": "No se pudo iniciar la llamada. Inténtalo de nuevo.",
     "overlayLabel": "Llamada",
     "close": "Cerrar llamada",
     "license": "Licencia de código abierto",
@@ -170,7 +185,10 @@
     "edit": "Editar tu estado: {{status}}",
     "save": "Guardar estado",
     "clear": "Borrar estado",
-    "hint": "Las personas con las que chateas lo ven en tu avatar.",
-    "saveError": "No pudimos guardar tu estado. Inténtalo de nuevo."
+    "saveError": "No pudimos guardar tu estado. Inténtalo de nuevo.",
+    "showOnline": "Mostrar cuando estás en línea",
+    "showOnlineOn": "Activado: las personas con las que chateas ven cuándo estás en línea y tu estado.",
+    "showOnlineOff": "Desactivado: nadie ve que estás en línea ni tu estado, y tú no ves los de los demás.",
+    "showOnlineSaveError": "No pudimos guardar tu ajuste de presencia. Inténtalo de nuevo."
   }
 }

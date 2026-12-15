@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
 import { MessageAttachments } from './MessageAttachments';
@@ -173,6 +173,83 @@ describe('MessageAttachments', () => {
     expect(within(screen.getByRole('dialog')).getAllByRole('tab')).toHaveLength(2);
   });
 
+  test('displays an authenticated image from an object URL and revokes it when the thread closes', async () => {
+    const blob = new Blob(['image'], { type: 'image/jpeg' });
+    const load = vi.fn().mockResolvedValue(blob);
+    const url = 'blob:https://app.example/authorized-image';
+    const objectURL = vi.fn().mockReturnValue(url);
+    const revoke = vi.fn();
+    const create = URL.createObjectURL;
+    const cleanup = URL.revokeObjectURL;
+    URL.createObjectURL = objectURL;
+    URL.revokeObjectURL = revoke;
+    try {
+      const { unmount } = render(<MessageAttachments attachments={[{ ...image, url: undefined, load }]} />);
+      const preview = await screen.findByRole('img');
+      expect(preview).toHaveAttribute('src', url);
+      expect(load).toHaveBeenCalledWith(image.id, expect.any(AbortSignal), 'screen');
+      expect(objectURL).toHaveBeenCalledWith(blob);
+      unmount();
+      await waitFor(() => expect(revoke).toHaveBeenCalledWith(url));
+    } finally {
+      URL.createObjectURL = create;
+      URL.revokeObjectURL = cleanup;
+    }
+  });
+
+  test('a Matrix image requests a thumbnail first and its original only when needed', async () => {
+    const user = userEvent.setup();
+    const thumbnail = new Blob(['preview'], { type: 'image/png' });
+    const original = new Blob(['full resolution'], { type: 'image/png' });
+    const load = vi.fn((_id, _signal, rendition) => Promise.resolve(rendition ? thumbnail : original));
+    const create = URL.createObjectURL;
+    const cleanup = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(blob => (blob === thumbnail ? 'blob:screen' : 'blob:original'));
+    URL.revokeObjectURL = vi.fn();
+    try {
+      render(<MessageAttachments attachments={[{ ...image, url: undefined, load }]} />);
+      await user.click(
+        await screen.findByRole('button', { name: `messageAttachments.openMedia:${image.displayName}` })
+      );
+      const dialog = within(screen.getByRole('dialog'));
+      expect(load).toHaveBeenCalledExactlyOnceWith(image.id, expect.any(AbortSignal), 'screen');
+      const preview = dialog.getByRole('img');
+      Object.defineProperties(preview, { offsetWidth: { value: 300 }, naturalWidth: { value: 400 } });
+      preview.style.width = '300px';
+      await user.click(dialog.getByRole('button', { name: 'mediaGallery.zoomIn' }));
+      await waitFor(() => expect(load).toHaveBeenLastCalledWith(image.id, expect.any(AbortSignal)));
+      const full = document.querySelector('img[src="blob:original"]') as HTMLImageElement;
+      fireEvent.load(full);
+      expect(dialog.getByRole('img')).toHaveAttribute('src', 'blob:original');
+    } finally {
+      URL.createObjectURL = create;
+      URL.revokeObjectURL = cleanup;
+    }
+  });
+
+  test('an image the integration loads itself opens in the viewer at its local object URL', async () => {
+    const user = userEvent.setup();
+    const load = vi.fn().mockResolvedValue(new Blob(['image'], { type: 'image/jpeg' }));
+    const url = 'blob:https://app.example/loaded-image';
+    const create = URL.createObjectURL;
+    const cleanup = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn().mockReturnValue(url);
+    URL.revokeObjectURL = vi.fn();
+    try {
+      render(<MessageAttachments attachments={[{ ...image, url: undefined, load }]} />);
+      await user.click(
+        await screen.findByRole('button', { name: `messageAttachments.openMedia:${image.displayName}` })
+      );
+
+      const dialog = screen.getByRole('dialog');
+      const slide = within(dialog).getByRole('img', { name: `messageAttachments.imageAlt:${image.displayName}` });
+      expect(slide).toHaveAttribute('src', url);
+    } finally {
+      URL.createObjectURL = create;
+      URL.revokeObjectURL = cleanup;
+    }
+  });
+
   test('renders a non-image attachment as a downloadable file chip with size', () => {
     render(<MessageAttachments attachments={[file]} />);
     const link = screen.getByRole('link', { name: `messageAttachments.download:${file.displayName}` });
@@ -281,17 +358,17 @@ describe('MessageAttachments', () => {
     expect(screen.queryByText('messageAttachments.videoUnavailableHint')).not.toBeInTheDocument();
   });
 
-  test.each([
-    undefined,
-    'javascript:alert(1)',
-  ])('does not offer playback or download for unavailable video URL %s', url => {
-    render(<MessageAttachments attachments={[{ ...video, url }]} />);
-    expect(screen.queryByLabelText(`messageAttachments.videoLabel:${video.displayName}`)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText(video.displayName)).toBeInTheDocument();
-    expect(screen.getByText('messageAttachments.unavailableNoDownload')).toBeInTheDocument();
-    expect(screen.queryByText('messageAttachments.videoUnavailableHint')).not.toBeInTheDocument();
-  });
+  test.each([undefined, 'javascript:alert(1)'])(
+    'does not offer playback or download for unavailable video URL %s',
+    url => {
+      render(<MessageAttachments attachments={[{ ...video, url }]} />);
+      expect(screen.queryByLabelText(`messageAttachments.videoLabel:${video.displayName}`)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+      expect(screen.getByText(video.displayName)).toBeInTheDocument();
+      expect(screen.getByText('messageAttachments.unavailableNoDownload')).toBeInTheDocument();
+      expect(screen.queryByText('messageAttachments.videoUnavailableHint')).not.toBeInTheDocument();
+    }
+  );
 
   test('renders a non-http(s) URL as a non-interactive unavailable chip', () => {
     const unsafe: MessageAttachment = { ...file, id: 'att-unsafe', url: 'javascript:alert(1)' };

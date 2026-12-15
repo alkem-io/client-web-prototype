@@ -38,6 +38,8 @@ export type MessageAttachment = {
   onLoadError?: () => void;
   /** Authorized bucket/reference resource URL. */
   url?: string;
+  /** Fetch bytes for a private media locator through its authorised transport. */
+  load?: (id: string, signal: AbortSignal, rendition?: 'screen') => Promise<Blob>;
   /** Filename / display name. */
   displayName: string;
   mimeType?: string;
@@ -84,6 +86,7 @@ export type CommentsContainerData = {
    *  per-comment Delete (gated separately by `comment.canDelete`) remain
    *  visible. Defaults to true for backwards compatibility. */
   canComment?: boolean;
+  canReact?: boolean;
   /** A returned promise keeps the reply box open until it resolves, and open
    *  when it resolves `false`, so a failed send can be retried. */
   // biome-ignore lint/suspicious/noConfusingVoidType: existing callers return nothing, so void must stay accepted
