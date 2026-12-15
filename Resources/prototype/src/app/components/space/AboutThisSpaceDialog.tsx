@@ -343,9 +343,6 @@ export function AboutThisSpaceDialog({
                 </div>
               </div>
 
-              {/* ── Who can see what — members and admins only ── */}
-              {whoCanSeeSlot}
-
               {/* ── Why section ── */}
               <ContextSection
                 icon={<Target className="w-4 h-4" />}
@@ -379,6 +376,9 @@ export function AboutThisSpaceDialog({
                   {SPACE_DATA.whoText}
                 </p>
               </ContextSection>
+
+              {/* ── Who can see what — members and admins only ── */}
+              {whoCanSeeSlot}
 
               {/* ── Classifications section ── */}
               {SPACE_DATA.classifications.length > 0 && (

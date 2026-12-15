@@ -1,4 +1,4 @@
-import { ChevronDown, Globe, Lock, type LucideIcon, User, Users } from 'lucide-react';
+import { ChevronDown, Eye, Globe, Lock, type LucideIcon, User, Users } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/crd/lib/utils';
 import { Badge } from '@/crd/primitives/badge';
@@ -354,12 +354,17 @@ export function WhoCanReadAboutSection({
 }) {
   return (
     <Collapsible open={open} onOpenChange={onOpenChange} className="rounded-lg border border-border bg-card">
-      <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-        <h3 className="text-card-title text-foreground">Who can see what</h3>
-        <ChevronDown
-          className={cn('size-4 text-muted-foreground transition-transform motion-reduce:transition-none', open && 'rotate-180')}
-          aria-hidden="true"
-        />
+      <CollapsibleTrigger className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+        <span className="flex items-center gap-2">
+          <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+          <h3 className="text-card-title text-foreground">Who can see what</h3>
+        </span>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-foreground">
+          <ChevronDown
+            className={cn('size-3.5 transition-transform motion-reduce:transition-none', open && 'rotate-180')}
+            aria-hidden="true"
+          />
+        </span>
       </CollapsibleTrigger>
       <CollapsibleContent className="px-5 pb-5">
         <Facts
