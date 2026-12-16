@@ -1,0 +1,188 @@
+<title>Chat beside a call</title>
+<meta name="claude:search" content="A design review board showing a video call window with its conversation's chat opened beside it. It compares where the chat button sits, how new messages are signalled, and two ways the chat can open over the call on a phone. Looks like product screenshots of a call app laid out side by side.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- client-web#10878. Edit here and republish to the same link. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a review board, visuals first, a few words per option
+   IDEA production's call window (CallOverlay) as it would look with the chat docked inside it
+   PICTURE the desktop call window, chat open, drawn large at the top
+   COLOUR Alkemio tokens: white ground, navy #1d384a primary, slate neutrals, success green for "in call"; call surface near-black
+   TYPE Inter throughout
+   LAYOUT laptop: title row, then the big window; option rows below in two columns. phone: one column */
+:root{color-scheme:light dark;
+--board:light-dark(#eef1f4,#0f171e);--ink:light-dark(#1d384a,#e3eaf0);--soft:light-dark(#5b6b7c,#95a5b5);--rule:light-dark(#d6dde4,#24323e);
+--bg:light-dark(#fcfdfe,#131d26);--card:light-dark(#fff,#18242f);--muted:light-dark(#f1f5f9,#22303c);--mfg:light-dark(#64748b,#94a3b8);--border:light-dark(#e2e8f0,#2b3a48);
+--primary:light-dark(#1d384a,#cfe0ec);--pfg:light-dark(#fff,#0f171e);--accent:light-dark(#eef2f6,#22303c);--dim:light-dark(rgba(15,23,42,.45),rgba(0,0,0,.6));
+--call:#14181d;--tile:#232a32;--tile2:#2b333c;--cfg:#e8edf2;--red:#e5484d;--green:#1f9d61;--dot:#e5484d;--hl:light-dark(#2563eb,#7aa7ff);
+--rec:light-dark(#0f7a52,#5fd0a2);--recs:light-dark(rgba(15,122,82,.1),rgba(95,208,162,.12));
+--shadow:0 18px 40px -12px rgba(15,23,42,.35),0 2px 6px rgba(15,23,42,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--board);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;margin:0;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-block:36px 72px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 24px}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 14px}
+section{padding-block:36px;border-top:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px}
+.cap{font-size:13px;color:var(--soft);margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cap b{color:var(--ink);font-weight:600}
+.tag{font-size:12px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--recs);color:var(--rec)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* stage = the dimmed page behind the call window */
+.stage{position:relative;background:var(--dim);border-radius:12px;padding:3%;overflow:hidden}
+.stage.big{aspect-ratio:16/9.4}
+.stage.small{aspect-ratio:16/10.5}
+.win{height:100%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;color:var(--ink)}
+.bar{height:40px;flex-shrink:0;display:flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-bottom:1px solid var(--border);font-size:13.5px}
+.bar .t{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lic{font-size:12px;color:var(--mfg);white-space:nowrap;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:4px}
+.lic svg.i{width:12px;height:12px}
+.ib{position:relative;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;color:var(--mfg)}
+.ib.on{background:var(--accent);color:var(--ink)}
+.ib.ring{box-shadow:0 0 0 2px var(--hl)}
+.lb{position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:500;text-transform:uppercase;color:var(--ink);border:1px solid var(--border)}
+.lb.on{background:var(--primary);color:var(--pfg);border-color:transparent}
+.lb.ring{box-shadow:0 0 0 2px var(--hl)}
+.dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--bg)}
+.cnt{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--dot);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.body{flex:1;min-height:0;display:flex}
+
+/* the embedded call (drawn generically: we do not own its insides) */
+.call{flex:1;background:var(--call);display:flex;flex-direction:column;padding:10px;gap:10px;min-width:0}
+.tiles{flex:1;display:grid;gap:8px;grid-template-columns:repeat(var(--c,2),minmax(0,1fr));min-height:0}
+.tl{background:var(--tile);border-radius:8px;display:grid;place-items:center;position:relative;overflow:hidden}
+.tl:nth-child(even){background:var(--tile2)}
+.av{width:clamp(28px,22%,64px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:clamp(11px,1.4vw,18px)}
+.nm{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--cfg);background:rgba(0,0,0,.45);padding:1px 6px;border-radius:4px}
+.ctl{display:flex;justify-content:center;gap:8px}
+.ctl span{width:30px;height:30px;border-radius:50%;background:#333b45;display:grid;place-items:center;color:var(--cfg)}
+.ctl span.end{background:var(--red);width:40px;border-radius:15px}
+
+/* chat panel docked inside the window */
+.chat{width:34%;max-width:360px;min-width:220px;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg)}
+.chd{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px}
+.chd .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 10px;gap:3px;font-size:12.5px}
+.pill{align-self:center;font-size:11px;color:var(--mfg);background:var(--muted);padding:2px 9px;border-radius:10px;margin:6px 0;display:flex;gap:5px;align-items:center}
+.who{font-size:11px;color:var(--mfg);margin:6px 0 1px 30px}
+.m{display:flex;gap:6px;align-items:flex-end}
+.m .av{width:24px;font-size:10px;flex-shrink:0}
+.m .sp{width:24px;flex-shrink:0}
+.bb{background:var(--muted);padding:5px 9px;border-radius:12px 12px 12px 4px;max-width:85%;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--primary);color:var(--pfg);padding:5px 9px;border-radius:12px 12px 4px 12px;max-width:85%;margin-top:6px}
+.bb a,.me a{color:inherit;text-decoration:underline}
+.rx{font-size:11px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:0 6px;margin:2px 0 0 30px;align-self:flex-start}
+.mention{font-weight:600;color:var(--hl)}
+.cmp{border-top:1px solid var(--border);padding:8px}
+.cmp .box{display:flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:6px;padding:4px 6px;background:var(--card)}
+.cmp .in{flex:1;padding:0 3px;color:var(--mfg);font-size:12px;white-space:nowrap;overflow:hidden}
+.cb{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:var(--mfg)}
+.cb svg.i{width:14px;height:14px}
+.cb.send{background:var(--primary);color:var(--pfg)}
+.cb.send svg.i{width:12px;height:12px}
+
+/* phone */
+.phones{display:flex;gap:22px;flex-wrap:wrap}
+.ph{width:200px;aspect-ratio:9/19;border-radius:28px;background:#0b0d10;padding:7px;box-shadow:var(--shadow);flex-shrink:0}
+.scr{height:100%;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);position:relative;color:var(--ink)}
+.scr .call{padding:8px;border-radius:0}
+.scr .tiles{--c:1}
+.scr .bar{height:34px;font-size:12px;padding-left:10px}
+.ministrip{display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;font-size:11px;font-weight:600;padding:7px 10px}
+.ministrip .bk{flex:1;display:flex;align-items:center;gap:4px}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:68%;background:var(--bg);border-radius:14px 14px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 24px rgba(0,0,0,.35)}
+.grab{width:34px;height:4px;border-radius:2px;background:var(--border);margin:6px auto 0}
+.scr .msgs{font-size:11px;padding:6px 8px}
+.scr .chd{font-size:12px}
+.pcap{font-size:13px;color:var(--soft);margin-top:10px;max-width:200px}
+.pcap b{color:var(--ink)}
+@media(max-width:700px){.chat{min-width:0;width:46%}.lic{display:none}.stage.big{aspect-ratio:auto;height:440px}.stage.small{aspect-ratio:auto;height:300px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+<symbol id="scr" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+<symbol id="end" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07M5.6 12.3A19.79 19.79 0 0 1 2.53 3.67 2 2 0 0 1 4.52 1.5h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.5 9.4M22 2 2 22"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></symbol>
+<symbol id="smile" viewBox="0 0 24 24"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 01-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+<symbol id="at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<main class="wrap">
+<h1>Chat beside the call</h1>
+<p class="sub">client-web#10878 · production's call window; inside it Element Call, drawn roughly</p>
+
+<div class="stage big" data-win='{"chat":true,"btn":"icon","state":"on","tiles":4}'></div>
+<p class="cap"><b>Desktop, chat open.</b> The call narrows in place; it never moves.</p>
+
+<section>
+<h2>1 · The chat button</h2>
+<div class="grid">
+  <div><div class="stage small" data-win='{"chat":false,"btn":"icon","state":"dot","tiles":4}'></div>
+    <p class="cap"><b>A · Icon</b> next to close, red dot for new <span class="tag">suggested</span></p></div>
+  <div><div class="stage small" data-win='{"chat":false,"btn":"label","state":"count","tiles":4}'></div>
+    <p class="cap"><b>B · "Chat" with a number</b> for new messages</p></div>
+</div>
+</section>
+
+<section>
+<h2>2 · On a phone</h2>
+<div class="phones">
+  <div><div class="ph"><div class="scr" data-phone="call"></div></div><p class="pcap"><b>The call</b>, chat button in the top bar</p></div>
+  <div><div class="ph"><div class="scr" data-phone="full"></div></div><p class="pcap"><b>A · Full screen</b>, green strip back to the call <span class="tag">suggested</span></p></div>
+  <div><div class="ph"><div class="scr" data-phone="sheet"></div></div><p class="pcap"><b>B · Sheet</b> over the call, faces still visible</p></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const ic=(id)=>`<svg class="i"><use href="#${id}"/></svg>`;
+const people=[["Sanne","#2c7a6f"],["Tomasz","#7a5c99"],["Aisha","#b0623a"],["You","#3b6e8f"]];
+const av=(p,cls="av")=>`<span class="${cls}" style="background:${p[1]}">${p[0][0]}</span>`;
+const call=(n)=>`<div class="call"><div class="tiles" style="--c:${n>2?2:1}">${people.slice(0,n).map(p=>`<div class="tl">${av(p)}<span class="nm">${p[0]}</span></div>`).join('')}</div>
+<div class="ctl"><span>${ic('mic')}</span><span>${ic('cam')}</span><span>${ic('scr')}</span><span>${ic('hand')}</span><span>${ic('gear')}</span><span class="end">${ic('end')}</span></div></div>`;
+const msgs=`<div class="msgs">
+<div class="who">Tomasz · 10:12</div><div class="m">${av(people[1])}<div class="bb">Agenda for today is in the space</div></div>
+<div class="pill">${ic('phone')} Call started · 10:30</div>
+<div class="who">Sanne · 10:34</div><div class="m">${av(people[0])}<div class="bb">Here's the draft: <a>climate-lab/draft-v3</a></div></div>
+<div class="rx">👍 2</div>
+<div class="me"><span class="mention" style="color:inherit">@Aisha</span> can you share your screen?</div>
+<div class="who">Aisha · 10:36</div><div class="m">${av(people[2])}<div class="bb">Yes, one sec</div></div>
+</div>`;
+const composer=`<div class="cmp"><div class="box"><span class="in">Message…</span><span class="cb">${ic('clip')}</span><span class="cb">${ic('at')}</span><span class="cb">${ic('smile')}</span><span class="cb send">${ic('send')}</span></div></div>`;
+const chat=(close=true)=>`<div class="chat"><div class="chd"><span class="t">Chat</span>${close?`<span class="ib">${ic('x')}</span>`:''}</div>${msgs}${composer}</div>`;
+const btn=(kind,state)=>{
+  const on=state==='on'?' on':'';
+  if(kind==='icon')return `<span class="ib${on}${state!=='on'?' ring':''}" aria-label="Chat">${ic('chat')}${state==='dot'?'<span class="dot"></span>':''}</span>`;
+  return `<span class="lb${on} ring">${ic('chat')}Chat${state==='count'?'<span class="cnt">3</span>':''}</span>`;
+};
+document.querySelectorAll('[data-win]').forEach(el=>{
+  const o=JSON.parse(el.dataset.win);
+  el.innerHTML=`<div class="win"><div class="bar"><span class="t">Call</span><span class="lic">Open-source license ${ic('ext')}</span>${btn(o.btn,o.state)}<span class="ib">${ic('x')}</span></div>
+  <div class="body">${call(o.tiles)}${o.chat?chat(false).replace('<span class="t">Chat</span>','<span class="t">Climate Lab core team</span>'):''}</div></div>`;
+});
+const phoneBar=(state)=>`<div class="bar"><span class="t">Call</span>${btn('icon',state)}<span class="ib">${ic('x')}</span></div>`;
+document.querySelectorAll('[data-phone]').forEach(el=>{
+  const k=el.dataset.phone;
+  if(k==='call')el.innerHTML=phoneBar('dot')+call(2);
+  if(k==='full')el.innerHTML=`<div class="ministrip"><span class="bk">${ic('back')} Back to call</span><span>12:04</span></div><div class="chd"><span class="t">Climate Lab core team</span></div>${msgs}${composer}`;
+  if(k==='sheet')el.innerHTML=phoneBar('on')+call(2)+`<div class="sheet"><div class="grab"></div><div class="chd"><span class="t">Climate Lab core team</span><span class="ib">${ic('down')}</span></div>${msgs}${composer}</div>`;
+});
+}
+</script>

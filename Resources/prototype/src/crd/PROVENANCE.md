@@ -8,9 +8,9 @@ primitives and design tokens in this prototype.
 |---|---|
 | Source repo | https://github.com/alkem-io/client-web |
 | Branch | `develop` |
-| Commit | `1f54b50c5d3b5eff34058c7c9cdaa637a242eca0` |
-| Commit date | 2026-12-15 14:57:58 +0200 |
-| Vendored on | 2026-12-15 |
+| Commit | `4d31e7df9fd341c5b07acedcd779bc3b6b8ceb39` |
+| Commit date | 2026-12-16 00:37:46 +0200 |
+| Vendored on | 2026-12-16 |
 | Files | 881 |
 
 ## Rules

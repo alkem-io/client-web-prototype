@@ -23,7 +23,7 @@
  * (`SpaceChannelView`, `SpaceChatTab`, `SpaceChannelComposer`). Production has
  * no channel concept — those are prototype-ahead. See PHASE-2.md §12.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ChatConversationList } from '@/crd/components/chat/ChatConversationList';
@@ -43,6 +43,9 @@ import { useMessages } from '@/app/contexts/MessagesContext';
 import { ChatThreadView } from '@/crd/components/chat/ChatThreadView';
 import { ChatOptionsMenu } from '@/crd/components/chat/ChatOptionsMenu';
 import { GroupAvatar } from '@/crd/components/chat/GroupAvatar';
+import { CallControls } from '@/crd/components/chat/CallControls';
+import { CallWithChatOverlay } from '@/ahead/CallWithChatOverlay';
+import { MockCallScreen } from '@/app/components/call/MockCallScreen';
 
 const CURRENT_USER = { id: 'me', name: 'You' };
 
@@ -57,6 +60,15 @@ startOfToday.setHours(0, 0, 0, 0);
 const FIXTURE_DAY_SHIFT = startOfToday.getTime() - FIXTURE_TODAY.getTime();
 
 const NOTIFICATION_SETTINGS_URL = '/user/alex-rivera/settings/notifications';
+
+/** A call the prototype is in: which conversation, how it started, since when. */
+type ActiveCall = { conversationId: string; media: 'video' | 'voice'; startedAt: number };
+
+/** Messages that "arrive" while you are in a call, so the chat button's dot can be seen. */
+const IN_CALL_MESSAGES = [
+  { afterMs: 7000, content: 'Shared the slides in the space, link in a sec' },
+  { afterMs: 16000, content: 'https://alkem.io/green-energy/slides' },
+];
 
 export function MessagesOverlay() {
   const { isOpen, openMessages, closeMessages } = useMessages();
@@ -77,6 +89,16 @@ export function MessagesOverlay() {
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [ownStatus, setOwnStatus] = useState('');
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [showOnline, setShowOnline] = useState(true);
+
+  // Calls (client-web#10878): the window, its chat, and whether messages came in while the chat was hidden.
+  const [call, setCall] = useState<ActiveCall | null>(null);
+  const [callChatOpen, setCallChatOpen] = useState(false);
+  const [callUnread, setCallUnread] = useState(false);
+  const [callDraft, setCallDraft] = useState('');
+  const [leaveCallOpen, setLeaveCallOpen] = useState(false);
+  const callChatOpenRef = useRef(false);
+  callChatOpenRef.current = callChatOpen;
 
   // The prototype's own edits to the fixtures: renamed groups, added or removed
   // people, groups you left.
@@ -113,32 +135,96 @@ export function MessagesOverlay() {
     presence: m.status,
   }));
 
-  const messages = useMemo<ChatMessage[]>(() => {
-    if (!selectedId) return [];
-    const base = (MESSAGES[selectedId] ?? [])
+  const messagesFor = (id: string | null): ChatMessage[] => {
+    if (!id) return [];
+    const base = (MESSAGES[id] ?? [])
       .map(toChatMessage)
       .map(m => ({ ...m, timestampMs: m.timestampMs + FIXTURE_DAY_SHIFT }));
-    return [...base, ...(sent[selectedId] ?? [])].sort((a, b) => a.timestampMs - b.timestampMs);
-  }, [selectedId, sent]);
+    return [...base, ...(sent[id] ?? [])].sort((a, b) => a.timestampMs - b.timestampMs);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: messagesFor reads only `sent`
+  const messages = useMemo<ChatMessage[]>(() => messagesFor(selectedId), [selectedId, sent]);
+
+  const addMessage = (conversationId: string, message: ChatMessage) =>
+    setSent(prev => ({ ...prev, [conversationId]: [...(prev[conversationId] ?? []), message] }));
+
+  const sendTo = (conversationId: string | null, content: string) => {
+    if (!conversationId || !content.trim()) return;
+    const now = Date.now();
+    addMessage(conversationId, {
+      id: `local-${now}`,
+      author: CURRENT_USER,
+      content,
+      timestampMs: now,
+      reactions: [],
+      isOwn: true,
+    });
+  };
 
   const send = (content: string) => {
-    if (!selectedId || !content.trim()) return;
-    const now = Date.now();
-    setSent(prev => ({
-      ...prev,
-      [selectedId]: [
-        ...(prev[selectedId] ?? []),
-        {
-          id: `local-${now}`,
-          author: CURRENT_USER,
-          content,
-          timestampMs: now,
-          reactions: [],
-          isOwn: true,
-        },
-      ],
-    }));
+    sendTo(selectedId, content);
     setDraft('');
+  };
+
+  // ── Calls ──────────────────────────────────────────────────────────────
+  const callConversation = call ? chats.find(c => c.id === call.conversationId) ?? null : null;
+  const callItem = call ? conversations.find(c => c.id === call.conversationId) : undefined;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: messagesFor reads only `sent`
+  const callMessages = useMemo<ChatMessage[]>(() => messagesFor(call?.conversationId ?? null), [call, sent]);
+
+  const startCall = (media: 'video' | 'voice') => {
+    if (!selectedId) return;
+    setCall({ conversationId: selectedId, media, startedAt: Date.now() });
+    // The chat is hidden when a call starts.
+    setCallChatOpen(false);
+    setCallUnread(false);
+    setCallDraft('');
+  };
+
+  // Someone else writes during the call, so the dot on the chat button has something to say.
+  useEffect(() => {
+    if (!call || !callConversation) return;
+    const others = (callConversation.members ?? []).filter(m => m.id !== 'me');
+    if (others.length === 0) return;
+    const timers = IN_CALL_MESSAGES.map(({ afterMs, content }) =>
+      setTimeout(() => {
+        const author = others[0];
+        addMessage(call.conversationId, {
+          id: `incall-${call.startedAt}-${afterMs}`,
+          author: { id: author.id, name: author.name, avatarUrl: author.avatar },
+          content,
+          timestampMs: Date.now(),
+          reactions: [],
+          isOwn: false,
+        });
+        if (!callChatOpenRef.current) setCallUnread(true);
+      }, afterMs)
+    );
+    return () => timers.forEach(clearTimeout);
+    // Only when a call starts; the conversation's members are read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [call?.startedAt]);
+
+  const setCallChat = (open: boolean) => {
+    setCallChatOpen(open);
+    if (open) setCallUnread(false);
+  };
+
+  const leaveCall = () => {
+    if (!call) return;
+    const minutes = Math.max(1, Math.round((Date.now() - call.startedAt) / 60000));
+    // The call stays in the conversation as a row, as production records it.
+    addMessage(call.conversationId, {
+      id: `call-${call.startedAt}`,
+      content: '',
+      timestampMs: Date.now(),
+      reactions: [],
+      isOwn: true,
+      call: { kind: 'call', minutes },
+    });
+    setLeaveCallOpen(false);
+    setCall(null);
+    setCallChatOpen(false);
   };
 
   const close = () => {
@@ -241,7 +327,28 @@ export function MessagesOverlay() {
         onTitleClick={isGroup ? () => setGroupSettingsOpen(true) : undefined}
         titleActionLabel={isGroup ? t('group.settings') : undefined}
         headerActions={
-          isGroup ? (
+          selected && selected.type !== 'space' ? (
+            <div className="flex items-center gap-1">
+              {/* Start-call buttons, as production shows them while no call runs here. */}
+              {!call && (
+                <CallControls
+                  startAudioLabel={t('call.startAudio')}
+                  startVideoLabel={t('call.startVideo')}
+                  onStartAudio={() => startCall('voice')}
+                  onStartVideo={() => startCall('video')}
+                />
+              )}
+              {isGroup && (
+                <ChatOptionsMenu
+                  label={t('thread.options')}
+                  settingsLabel={t('group.settings')}
+                  onOpenSettings={() => setGroupSettingsOpen(true)}
+                  leaveLabel={t('group.leave')}
+                  onLeave={() => setLeaveConfirmOpen(true)}
+                />
+              )}
+            </div>
+          ) : isGroup ? (
             <ChatOptionsMenu
               label={t('thread.options')}
               settingsLabel={t('group.settings')}
@@ -270,15 +377,82 @@ export function MessagesOverlay() {
             onSelectConversation={setSelectedId}
             onNewMessage={() => {}}
             onTogglePin={togglePin}
+            onCopyLink={id => void navigator.clipboard?.writeText(`${window.location.origin}/messages/${id}`)}
           />
         )}
       </ChatPanel>
+
+      {call && callConversation && callItem && (
+        <CallWithChatOverlay
+          open={true}
+          label={t('call.overlayLabel')}
+          closeLabel={t('call.close')}
+          onRequestClose={() => setLeaveCallOpen(true)}
+          licenseHref="#"
+          licenseLabel={t('call.license')}
+          licenseNewTabLabel={t('call.opensInNewTab')}
+          confirm={{
+            open: leaveCallOpen,
+            title: t('call.leaveConfirm.title'),
+            description: t(callItem.isGroup ? 'call.leaveConfirm.description' : 'call.leaveConfirm.descriptionDirect'),
+            confirmLabel: t('call.leaveConfirm.confirm'),
+            cancelLabel: t('call.leaveConfirm.cancel'),
+            onConfirm: leaveCall,
+            onCancel: () => setLeaveCallOpen(false),
+          }}
+          startedAt={call.startedAt}
+          chatOpen={callChatOpen}
+          onChatOpenChange={setCallChat}
+          hasUnread={callUnread}
+          chatHeader={
+            <>
+              <ConversationAvatar
+                size="sm"
+                displayName={callItem.displayName}
+                avatarUrl={callItem.avatarUrl}
+                isGroup={callItem.isGroup}
+                isGuidance={callItem.isGuidance}
+                memberAvatars={callItem.memberAvatars}
+              />
+              <span className="min-w-0 flex-1 truncate text-body-emphasis">{callConversation.name}</span>
+            </>
+          }
+          chat={
+            <ChatThreadView
+              conversation={toChatThreadHeader(callConversation)}
+              messages={callMessages}
+              messagesLoading={false}
+              currentUser={CURRENT_USER}
+              canReact={true}
+              draft={callDraft}
+              onDraftChange={setCallDraft}
+              onSendMessage={content => {
+                sendTo(call.conversationId, content);
+                setCallDraft('');
+              }}
+            />
+          }
+        >
+          <MockCallScreen
+            media={call.media}
+            onLeave={leaveCall}
+            participants={[
+              { id: 'me', name: USERS.me.name, avatarUrl: USERS.me.avatar },
+              ...(callConversation.members ?? [])
+                .filter(m => m.id !== 'me')
+                .map(m => ({ id: m.id, name: m.name, avatarUrl: m.avatar })),
+            ]}
+          />
+        </CallWithChatOverlay>
+      )}
 
       <SetStatusDialog
         open={statusDialogOpen}
         onOpenChange={setStatusDialogOpen}
         statusMessage={ownStatus}
         onSave={setOwnStatus}
+        showOnline={showOnline}
+        onShowOnlineChange={setShowOnline}
       />
 
       {selected && isGroup && (
