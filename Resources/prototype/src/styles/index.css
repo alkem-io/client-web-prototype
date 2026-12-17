@@ -104,3 +104,81 @@
     display: none;
   }
 }
+
+/* ─── Top bar logo: no background, teal shapes (prototype only) ───
+   Production's header shows the Alkemio mark as white shapes on a teal
+   square. The prototype drops the square and colours the shapes teal instead.
+   Scoped to the platform header only — the sign-in screens and footer keep
+   production's square. Done here because src/crd/ is read-only; if production
+   adopts this, delete the rule. Path order in CRD's AlkemioLogo:
+   1 = square background, 2–4 = the three shapes. */
+.crd-root header [data-name='alkemio-logo'] path:nth-of-type(1) {
+  fill: transparent;
+}
+.crd-root header [data-name='alkemio-logo'] path:nth-of-type(n + 2) {
+  fill: #09bcd4;
+}
+/* Without the square the shapes alone look small in their 32px slot;
+   enlarge them to fill it. */
+.crd-root header [data-name='alkemio-logo'] svg {
+  transform: scale(1.15);
+}
+/* …and drop the thin divider between the logo and the breadcrumb trail. */
+.crd-root header a:has([data-name='alkemio-logo']) + .w-px {
+  display: none;
+}
+
+/* ─── Seasonal logo (prototype only) ───
+   SeasonalLogo.tsx sets data-logo-season on <html>; Option-click the logo to
+   step through. CRD's mark is hidden and the seasonal artwork from
+   public/logo-seasonal/ shown in its place, same 32px slot. */
+html[data-logo-season] .crd-root header [data-name='alkemio-logo'] svg {
+  visibility: hidden;
+}
+html[data-logo-season] .crd-root header [data-name='alkemio-logo'] {
+  background: center / contain no-repeat;
+}
+html[data-logo-season='lunar-new-year'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/lunar-new-year.svg'); }
+html[data-logo-season='valentine'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/valentine.svg'); }
+html[data-logo-season='easter'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/easter.svg'); }
+html[data-logo-season='kings-day'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/kings-day.svg'); }
+html[data-logo-season='pride'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/pride.svg'); }
+html[data-logo-season='halloween'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/halloween.svg'); }
+html[data-logo-season='sinterklaas'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/sinterklaas.svg'); }
+html[data-logo-season='christmas'] .crd-root header [data-name='alkemio-logo'] { background-image: url('/logo-seasonal/christmas.svg'); }
+
+/* ─── Top bar logo lines up with the page's left column (prototype only) ───
+   CRD's header puts the logo behind two 12px paddings (`lg:px-3` + the pill's
+   `md:px-3`), so it sat 24px right of the side panel on the dashboard and
+   space / subspace pages. Pull the left group back by exactly that on large
+   screens. Applied on every page so the logo never jumps between pages.
+   Over a banner, the translucent pill now reaches 24px left of the column,
+   with the logo on the column edge. */
+@media (min-width: 64rem) {
+  .crd-root header div:has(> a [data-name='alkemio-logo']) {
+    margin-left: -24px;
+  }
+  /* Dashboard: line up with the side menu's icons, which sit 7px in from
+     the menu's edge. Header.tsx sets data-logo-align on that page only. */
+  html[data-logo-align='dashboard'] .crd-root header div:has(> a [data-name='alkemio-logo']) {
+    margin-left: -17px;
+  }
+}
+
+/* Seasonal logo grows on hover (and keyboard focus) so the small seasonal
+   detail is easy to make out — asked for by Simoen, who worried older eyes
+   would otherwise not recognise it. Standard logo stays still. Grows from its
+   centre (1.5×, 32 → 48px), which still fits the 64px bar and stops short of
+   the breadcrumb trail. */
+html[data-logo-season] .crd-root header [data-name='alkemio-logo'] {
+  transition: transform 200ms ease-out;
+}
+html[data-logo-season] .crd-root header a:hover [data-name='alkemio-logo'],
+html[data-logo-season] .crd-root header a:focus-visible [data-name='alkemio-logo'] {
+  transform: scale(1.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-logo-season] .crd-root header [data-name='alkemio-logo'] {
+    transition: none;
+  }
+}
